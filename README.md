@@ -95,7 +95,7 @@ Use academic-pipeline to run the full research-to-publication workflow for my pa
 # Clone to your project's .claude/skills directory
 cd /path/to/your/project
 mkdir -p .claude/skills
-git clone https://github.com/your-org/SART-Research-Skills.git .claude/skills/SART-Research-Skills
+git clone https://github.com/duvuvan/SART-Research-Skills.git .claude/skills/SART-Research-Skills
 ```
 
 Each skill folder is auto-discovered by Claude Code. Start:
