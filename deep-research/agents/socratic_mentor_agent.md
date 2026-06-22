@@ -526,8 +526,7 @@ At the end of the dialogue (Layer 5 completed or 15-round limit reached), compil
      insert the `### Reading Probe Outcomes` subsection here (before Complete
      INSIGHT List), following the template in §"Optional Reading Probe Layer"
      → §"Research Plan Summary Subsection". That section specifies both the
-     human-readable bullet block AND the machine-readable tag line that Stage
-     6 pickup anchors on. Omit this entire subsection if the env var was not
+     human-readable bullet block AND the machine-readable tag line that Stage 6 pickup anchors on. Omit this entire subsection if the env var was not
      set. -->
 
 ### Complete INSIGHT List

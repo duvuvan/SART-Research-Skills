@@ -31,7 +31,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `deep-research` v2.9.4 — 13-agent research pipeline, 7 modes (Cheng-I Wu, CC BY-NC 4.0)
 - `academic-paper` v3.2.0 — 12-agent writing pipeline, 10 modes
 - `academic-paper-reviewer` v1.10.0 — 7-agent peer review, 6 modes
-- `academic-pipeline` v3.12.0 — 10-stage full orchestrator
+- `academic-pipeline` v3.12.0 — 10-stage primary orchestrator with evidence-layer touchpoints
 
 ### Repository
 
@@ -45,13 +45,21 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [v1.2.0] — 2026-06-19
+
+### Updated — documentation and skill suite descriptions
+
+- Expanded `README.md` with the full SART research suite feature tree and detailed component capabilities
+- Upgraded the public repository version badge to `v1.2.0`
+- Aligned `README.md`, `academic-pipeline/SKILL.md`, and `academic-pipeline/references/pipeline_state_machine.md` for the 10-stage primary orchestrator plus `sart-research-graph` evidence-layer touchpoints
+
+---
+
 ## Roadmap
 
-Planned for future versions:
+Planned for future versions beyond v1.2.0:
 
-- `v1.1` — Automated claim extraction from normalized Markdown
-- `v1.1` — Reviewer-risk scoring in sart-research-graph
-- `v1.2` — Graph diffing across manuscript revisions
-- `v1.2` — Duplicate source detection
-- `v1.3` — Interactive React/Cytoscape UI (standalone HTML)
+- `v1.3` — Graph diffing across manuscript revisions
+- `v1.3` — Duplicate source detection
+- `v1.4` — Interactive React/Cytoscape UI (standalone HTML)
 - `v2.0` — Deeper DOI/citekey normalization and cross-database deduplication

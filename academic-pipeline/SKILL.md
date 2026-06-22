@@ -1,10 +1,10 @@
 ---
 name: academic-pipeline
-description: "Orchestrator for the full academic research pipeline: research to write to integrity check to review to revise to re-review to re-revise to final integrity check to finalize. Coordinates deep-research, academic-paper, and academic-paper-reviewer into a seamless 10-stage workflow with mandatory integrity verification, two-stage peer review, and reproducible quality gates. Triggers on: academic pipeline, research to paper, full paper workflow, paper pipeline, end-to-end paper, research-to-publication, complete paper workflow."
+description: "Orchestrator for the full academic research pipeline: research to write to integrity check to review to revise to re-review to re-revise to final integrity check to finalize. Coordinates deep-research, academic-paper, academic-paper-reviewer, and sart-research-graph into a seamless workflow with mandatory integrity verification, two-stage peer review, and reproducible quality gates. Defines 10 primary pipeline stages with evidence-layer touchpoints at Stage 0, Stage 1.5, and Stage 13. Triggers on: academic pipeline, research to paper, full paper workflow, paper pipeline, end-to-end paper, research-to-publication, complete paper workflow."
 metadata:
   version: "3.12.0"
-  last_updated: "2026-06-08"
-  depends_on: "deep-research, academic-paper, academic-paper-reviewer"
+  last_updated: "2026-06-18"
+  depends_on: "deep-research, academic-paper, academic-paper-reviewer, sart-research-graph"
   status: active
   data_access_level: verified_only
   task_type: open-ended
@@ -12,6 +12,7 @@ metadata:
     - deep-research
     - academic-paper
     - academic-paper-reviewer
+    - sart-research-graph
 ---
 
 # Academic Pipeline v3.12.0 — Full Academic Research Workflow Orchestrator
@@ -96,11 +97,13 @@ resume_from_passport=<hash> [stage=<n>] [mode=<m>]
 
 ---
 
-## Pipeline Stages (10 Stages)
+## Pipeline Stages
 
 | Stage | Name | Skill / Agent Called | Available Modes | Deliverables |
 |-------|------|---------------------|----------------|-------------|
+| 0 | INTAKE | `sart-research-graph` | intake | Research frame, scope, evidence requirements, intake materials |
 | 1 | RESEARCH | `deep-research` | socratic, full, quick | RQ Brief, Methodology, Bibliography, Synthesis |
+| 1.5 | CLAIM EXTRACTION | `sart-research-graph` | graph | Claim extraction, crosswalk verification, evidence graph |
 | 2 | WRITE | `academic-paper` | plan, full | Paper Draft |
 | **2.5** | **INTEGRITY** | **`integrity_verification_agent`** | **pre-review** | **Integrity verification report + corrected paper** |
 | 3 | REVIEW | `academic-paper-reviewer` | full (incl. Devil's Advocate) | 5 review reports + Editorial Decision + Revision Roadmap |
@@ -109,7 +112,8 @@ resume_from_passport=<hash> [stage=<n>] [mode=<m>]
 | **4'** | **RE-REVISE** | **`academic-paper`** | **revision** | **Second revised draft (if needed)** |
 | **4.5** | **FINAL INTEGRITY** | **`integrity_verification_agent`** | **final-check** | **Final verification report (must achieve 100% pass to proceed)** |
 | 5 | FINALIZE | `academic-paper` | format-convert | Final Paper (default MD; DOCX via Pandoc when available, otherwise conversion instructions; ask about LaTeX; confirm correctness; PDF) |
-| **6** | **PROCESS SUMMARY** | **orchestrator** | **auto** | **Paper creation process record MD + LaTeX to PDF (bilingual)** |
+| 6 | PROCESS SUMMARY | orchestrator | auto | Paper creation process record MD + LaTeX to PDF (bilingual) |
+| 13 | ANTI-SLOP | `sart-research-graph` | audit | Scientific anti-slop pass |
 
 **Parallelization opportunity (v3.3)**: Within Stage 2, the `academic-paper` skill's Phase 1 (literature_strategist_agent) and the `visualization_agent` can operate in parallel after Phase 2 (structure_architect_agent) completes the outline. Specifically:
 - Once the outline includes a visualization plan, `visualization_agent` can begin figure generation
@@ -122,16 +126,19 @@ This mirrors PaperOrchestra's parallel execution of Plot Generation (Step 2) and
 
 ## Pipeline State Machine
 
-1. **Stage 1 RESEARCH** -> user confirmation -> Stage 2
-2. **Stage 2 WRITE** -> user confirmation -> Stage 2.5
-3. **Stage 2.5 INTEGRITY** -> PASS -> Stage 3 (FAIL -> fix and re-verify, max 3 rounds)
-4. **Stage 3 REVIEW** -> Accept -> Stage 4.5 / Minor|Major -> Stage 4 / Reject -> Stage 2 or end
-5. **Stage 4 REVISE** -> user confirmation -> Stage 3'
-6. **Stage 3' RE-REVIEW** -> Accept|Minor -> Stage 4.5 / Major -> Stage 4'
-7. **Stage 4' RE-REVISE** -> user confirmation -> Stage 4.5 (no return to review)
-8. **Stage 4.5 FINAL INTEGRITY** -> PASS (zero issues) -> Stage 5 (FAIL -> fix and re-verify)
-9. **Stage 5 FINALIZE** -> MD -> DOCX via Pandoc when available (otherwise instructions) -> ask about LaTeX -> confirm -> PDF -> Stage 6
-10. **Stage 6 PROCESS SUMMARY** -> ask language version -> generate process record MD -> LaTeX -> PDF -> end
+1. **Stage 0 INTAKE** -> user confirmation -> Stage 1
+2. **Stage 1 RESEARCH** -> user confirmation -> Stage 1.5
+3. **Stage 1.5 CLAIM EXTRACTION** -> user confirmation -> Stage 2
+4. **Stage 2 WRITE** -> user confirmation -> Stage 2.5
+5. **Stage 2.5 INTEGRITY** -> PASS -> Stage 3 (FAIL -> fix and re-verify, max 3 rounds)
+6. **Stage 3 REVIEW** -> Accept -> Stage 4.5 / Minor|Major -> Stage 4 / Reject -> Stage 2 or end
+7. **Stage 4 REVISE** -> user confirmation -> Stage 3'
+8. **Stage 3' RE-REVIEW** -> Accept|Minor -> Stage 4.5 / Major -> Stage 4'
+9. **Stage 4' RE-REVISE** -> user confirmation -> Stage 4.5 (no return to review)
+10. **Stage 4.5 FINAL INTEGRITY** -> PASS (zero issues) -> Stage 5 (FAIL -> fix and re-verify)
+11. **Stage 5 FINALIZE** -> MD -> DOCX via Pandoc when available (otherwise instructions) -> ask about LaTeX -> confirm -> PDF -> Stage 6
+12. **Stage 6 PROCESS SUMMARY** -> ask language version -> generate process record MD -> LaTeX -> PDF -> end
+13. **Stage 13 ANTI-SLOP** -> optional scientific anti-slop audit at finalization or process-summary completion
 
 See `references/pipeline_state_machine.md` for complete state transition definitions.
 
@@ -310,7 +317,7 @@ Checkpoint: [MANDATORY/ADVISORY] — [What user needs to confirm]
 
 ## Phase-by-phase Invocation Contract (v3.9.2)
 
-academic-pipeline is the orchestrator skill that coordinates the full ARS pipeline across 10 stages (delegating to deep-research, academic-paper, academic-paper-reviewer). Two invocation modes:
+academic-pipeline is the orchestrator skill that coordinates the full ARS workflow across 10 primary stages plus evidence-layer touchpoints (delegating to deep-research, academic-paper, academic-paper-reviewer, and sart-research-graph). Two invocation modes:
 
 **Mode A — orchestrator-driven (default):** `pipeline_orchestrator_agent` runs all stages end-to-end with state tracking via Material Passport. `state_tracker_agent`, `integrity_verification_agent`, `collaboration_depth_agent`, and `claim_ref_alignment_audit_agent` are dispatched by the orchestrator at the appropriate checkpoints.
 

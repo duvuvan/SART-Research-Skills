@@ -1,239 +1,195 @@
 #!/usr/bin/env python3
-"""
-build_research_graph.py — SART Research Graph Builder
+"""Build a SART research graph from citation_crosswalk_*.md files."""
 
-Parse citation_crosswalk_*.md files into a research_graph.json file
-conforming to the sart-research-graph-v1 schema.
-
-Usage:
-    python build_research_graph.py --crosswalk-dir <project> --out <project>/graph/research_graph.json
-
-Requirements: Python standard library only.
-"""
+from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
-import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
-
-SCHEMA_VERSION = "sart-research-graph-v1"
-
-# Column header patterns (case-insensitive partial match)
-COL_CLAIM = re.compile(r"manuscript claim|section role|claim", re.I)
-COL_SOURCE_TYPE = re.compile(r"source type", re.I)
-COL_CITATION = re.compile(r"citation|key|citekey", re.I)
-COL_TITLE = re.compile(r"source title|title|local file", re.I)
-COL_LOCATION = re.compile(r"location|page|loc", re.I)
-COL_EVIDENCE = re.compile(r"evidence used|evidence", re.I)
-COL_CAVEAT = re.compile(r"use and caveat|caveat|caveat/note", re.I)
-
-EVIDENCE_STATUS_MAP = {
-    "supported": "supported",
-    "cautiously supported": "cautiously supported",
-    "cautious": "cautiously supported",
-    "unsupported": "unsupported",
-    "contradictory": "contradictory",
-    "needs evidence": "needs evidence",
-    "needs": "needs evidence",
-}
+from graph_utils import paper_id
 
 
-def parse_md_table(text: str) -> list[dict]:
-    """Parse a Markdown pipe table into a list of dicts keyed by column header."""
-    rows = []
-    headers = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line.startswith("|"):
+SCHEMA = "sart-research-graph-v1"
+
+
+def slug(text: str, prefix: str) -> str:
+    cleaned = re.sub(r"\s+", " ", text or "").strip()
+    digest = hashlib.sha1(cleaned.encode("utf-8")).hexdigest()[:10]
+    return f"{prefix}-{digest}"
+
+
+def clean_cell(value: str) -> str:
+    return re.sub(r"\s+", " ", value.replace("<br>", " ").replace("<br/>", " ")).strip()
+
+
+def split_row(line: str) -> list[str]:
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|"):
+        line = line[:-1]
+    return [clean_cell(part) for part in line.split("|")]
+
+
+def is_separator_row(cells: list[str]) -> bool:
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell.strip()) for cell in cells)
+
+
+def parse_markdown_tables(path: Path) -> list[dict[str, str]]:
+    rows: list[dict[str, str]] = []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines) - 1:
+        if not lines[i].lstrip().startswith("|"):
+            i += 1
             continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if not headers:
-            headers = cells
+
+        headers = split_row(lines[i])
+        sep = split_row(lines[i + 1])
+        if not is_separator_row(sep):
+            i += 1
             continue
-        if all(re.match(r"[-:]+$", c.replace(" ", "")) for c in cells if c):
-            continue  # separator row
-        if len(cells) >= len(headers):
-            rows.append(dict(zip(headers, cells)))
+
+        i += 2
+        while i < len(lines) and lines[i].lstrip().startswith("|"):
+            cells = split_row(lines[i])
+            if len(cells) == len(headers):
+                rows.append({headers[j]: cells[j] for j in range(len(headers))})
+            i += 1
     return rows
 
 
-def find_col(headers: list[str], pattern: re.Pattern) -> str | None:
-    for h in headers:
-        if pattern.search(h):
-            return h
-    return None
+def first_value(row: dict[str, str], names: list[str]) -> str:
+    lowered = {key.lower(): value for key, value in row.items()}
+    for name in names:
+        for key, value in lowered.items():
+            if name in key and value:
+                return value
+    return ""
 
 
-def slugify(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]
+def classify_relation(use_and_caveat: str, source_type: str) -> str:
+    text = f"{use_and_caveat} {source_type}".lower()
+    if any(term in text for term in ["contradict", "conflict", "counter"]):
+        return "contradicts"
+    if any(term in text for term in ["caveat", "limit", "cautious", "qualif"]):
+        return "qualifies"
+    return "supports"
 
 
-def infer_evidence_status(caveat: str, claim_text: str) -> str:
-    caveat_lower = (caveat or "").lower()
-    for key, val in EVIDENCE_STATUS_MAP.items():
-        if key in caveat_lower:
-            return val
-    return "cautiously supported" if caveat_lower else "supported"
+def add_node(nodes: dict[str, dict], node_id: str, node_type: str, label: str, data: dict) -> None:
+    if node_id not in nodes:
+        nodes[node_id] = {"id": node_id, "type": node_type, "label": label[:160], "data": data}
+    else:
+        nodes[node_id]["data"].update({k: v for k, v in data.items() if v})
 
 
-def process_crosswalk_file(filepath: Path, graph: dict, section_slug: str):
-    text = filepath.read_text(encoding="utf-8", errors="replace")
-    rows = parse_md_table(text)
-    if not rows:
-        return
-
-    sample_keys = list(rows[0].keys()) if rows else []
-    col_claim = find_col(sample_keys, COL_CLAIM)
-    col_source_type = find_col(sample_keys, COL_SOURCE_TYPE)
-    col_citation = find_col(sample_keys, COL_CITATION)
-    col_title = find_col(sample_keys, COL_TITLE)
-    col_location = find_col(sample_keys, COL_LOCATION)
-    col_evidence = find_col(sample_keys, COL_EVIDENCE)
-    col_caveat = find_col(sample_keys, COL_CAVEAT)
-
-    # Ensure ManuscriptSection node exists
-    section_id = f"section-{section_slug}"
-    if not any(n["id"] == section_id for n in graph["nodes"]):
-        graph["nodes"].append({
-            "id": section_id,
-            "type": "ManuscriptSection",
-            "name": section_slug.replace("-", " ").title(),
-            "source_file": filepath.name,
-        })
-
-    existing_node_ids = {n["id"] for n in graph["nodes"]}
-    existing_edge_keys = {(e["source"], e["target"], e["type"]) for e in graph["edges"]}
-
-    for i, row in enumerate(rows):
-        claim_text = (row.get(col_claim) or "").strip() if col_claim else ""
-        citation_key = (row.get(col_citation) or "").strip() if col_citation else ""
-        source_title = (row.get(col_title) or "").strip() if col_title else ""
-        location = (row.get(col_location) or "").strip() if col_location else ""
-        evidence_text = (row.get(col_evidence) or "").strip() if col_evidence else ""
-        caveat = (row.get(col_caveat) or "").strip() if col_caveat else ""
-        source_type = (row.get(col_source_type) or "literature").strip() if col_source_type else "literature"
-
-        if not claim_text or claim_text.startswith("---"):
-            continue
-
-        # Claim node
-        claim_id = f"claim-{section_slug}-{i+1:03d}"
-        status = infer_evidence_status(caveat, claim_text)
-        claim_type = "mechanism" if any(kw in claim_text.lower() for kw in ["may", "could", "contribut", "suggest", "likely"]) else "background"
-        if not any(n["id"] == claim_id for n in graph["nodes"]):
-            graph["nodes"].append({
-                "id": claim_id,
-                "type": "Claim",
-                "claim_type": claim_type,
-                "text": claim_text,
-                "status": status,
-                "section": section_slug,
-                "caveat": caveat or None,
-                "source_file": filepath.name,
-            })
-            existing_node_ids.add(claim_id)
-
-        # claim → section edge
-        edge_key = (claim_id, section_id, "belongs_to_section")
-        if edge_key not in existing_edge_keys:
-            graph["edges"].append({"source": claim_id, "target": section_id, "type": "belongs_to_section"})
-            existing_edge_keys.add(edge_key)
-
-        if not citation_key:
-            continue
-
-        # Paper node (stub if not already present)
-        paper_id = f"paper-{slugify(citation_key)}"
-        if paper_id not in existing_node_ids:
-            graph["nodes"].append({
-                "id": paper_id,
-                "type": "Paper",
-                "citekey": citation_key,
-                "title": source_title or citation_key,
-                "source_type": source_type,
-            })
-            existing_node_ids.add(paper_id)
-
-        # Evidence node
-        ev_id = f"ev-{slugify(citation_key)}-{section_slug}-{i+1:03d}"
-        if ev_id not in existing_node_ids:
-            graph["nodes"].append({
-                "id": ev_id,
-                "type": "Evidence",
-                "source_paper": paper_id,
-                "location": location or None,
-                "summary": evidence_text or None,
-            })
-            existing_node_ids.add(ev_id)
-
-        # Evidence → Claim edge
-        rel = "contradicts" if "contradict" in (caveat + evidence_text).lower() else "supports"
-        edge_key = (ev_id, claim_id, rel)
-        if edge_key not in existing_edge_keys:
-            graph["edges"].append({
-                "source": ev_id,
-                "target": claim_id,
-                "type": rel,
-                "location": location or None,
-                "strength": status,
-            })
-            existing_edge_keys.add(edge_key)
-
-        # Paper → Evidence edge
-        edge_key = (paper_id, ev_id, "derived_from")
-        if edge_key not in existing_edge_keys:
-            graph["edges"].append({"source": paper_id, "target": ev_id, "type": "derived_from"})
-            existing_edge_keys.add(edge_key)
+def add_edge(edges: dict[str, dict], source: str, target: str, edge_type: str, data: dict) -> None:
+    edge_id = slug(f"{source}|{edge_type}|{target}|{data.get('crosswalk_file', '')}", "R")
+    edges[edge_id] = {"id": edge_id, "source": source, "target": target, "type": edge_type, "data": data}
 
 
-def build_graph(crosswalk_dir: Path, project_name: str = "") -> dict:
-    graph = {
-        "schema": SCHEMA_VERSION,
-        "project": project_name or crosswalk_dir.name,
-        "created": datetime.now(timezone.utc).isoformat(),
-        "nodes": [],
-        "edges": [],
-    }
+def build_graph(crosswalk_dir: Path) -> dict:
+    nodes: dict[str, dict] = {}
+    edges: dict[str, dict] = {}
 
     files = sorted(crosswalk_dir.rglob("citation_crosswalk_*.md"))
-    if not files:
-        print(f"[WARN] No citation_crosswalk_*.md files found in {crosswalk_dir}", file=sys.stderr)
-        return graph
+    for path in files:
+        section_name = path.stem.replace("citation_crosswalk_", "").replace("_", " ").title()
+        section_id = slug(section_name, "S")
+        add_node(nodes, section_id, "ManuscriptSection", section_name, {"crosswalk_file": str(path)})
 
-    for f in files:
-        section_slug = re.sub(r"^citation_crosswalk_", "", f.stem)
-        print(f"  Processing: {f.name} → section '{section_slug}'")
-        process_crosswalk_file(f, graph, section_slug)
+        for row in parse_markdown_tables(path):
+            claim = first_value(row, ["manuscript claim", "claim", "discussion use", "current role"])
+            source_type = first_value(row, ["source type"])
+            citation = first_value(row, ["citation", "key", "source / key"])
+            source_title = first_value(row, ["source title", "local file", "primary source", "source"])
+            location = first_value(row, ["location", "check path"])
+            evidence = first_value(row, ["evidence used", "verified information", "evidence"])
+            caveat = first_value(row, ["use and caveat", "caveat", "citation guidance"])
 
-    print(f"\n  Nodes: {len(graph['nodes'])}  Edges: {len(graph['edges'])}")
-    return graph
+            if not claim:
+                continue
+
+            claim_id = slug(claim, "C")
+            add_node(
+                nodes,
+                claim_id,
+                "Claim",
+                claim,
+                {
+                    "claim": claim,
+                    "source_type": source_type,
+                    "crosswalk_file": str(path),
+                },
+            )
+            add_edge(edges, claim_id, section_id, "belongs_to_section", {"crosswalk_file": str(path)})
+
+            source_label = source_title or citation or "Unspecified source"
+            citekey = citation if citation and re.fullmatch(r"[A-Za-z0-9_.:-]+", citation) else ""
+            source_id = paper_id(citekey=citekey, title=source_label)
+            add_node(
+                nodes,
+                source_id,
+                "Paper",
+                source_label,
+                {
+                    "citation": citation,
+                    "source_type": source_type,
+                    "source_title": source_title,
+                    "crosswalk_file": str(path),
+                },
+            )
+
+            evidence_label = evidence or f"Evidence from {source_label}"
+            evidence_id = slug(f"{claim}|{source_label}|{location}|{evidence}", "E")
+            add_node(
+                nodes,
+                evidence_id,
+                "Evidence",
+                evidence_label,
+                {
+                    "evidence": evidence,
+                    "location": location,
+                    "caveat": caveat,
+                    "source_type": source_type,
+                    "crosswalk_file": str(path),
+                },
+            )
+            add_edge(edges, evidence_id, source_id, "derived_from", {"location": location, "crosswalk_file": str(path)})
+            relation = classify_relation(caveat, source_type)
+            add_edge(
+                edges,
+                evidence_id,
+                claim_id,
+                relation,
+                {
+                    "location": location,
+                    "evidence": evidence,
+                    "caveat": caveat,
+                    "crosswalk_file": str(path),
+                },
+            )
+
+    return {"schema": SCHEMA, "nodes": list(nodes.values()), "edges": list(edges.values())}
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Build SART research_graph.json from citation_crosswalk_*.md files."
-    )
-    parser.add_argument("--crosswalk-dir", required=True, type=Path,
-                        help="Directory to search recursively for citation_crosswalk_*.md files.")
-    parser.add_argument("--out", required=True, type=Path,
-                        help="Output path for research_graph.json.")
-    parser.add_argument("--project", default="", help="Project name to embed in graph metadata.")
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--crosswalk-dir", required=True, help="Directory containing citation_crosswalk_*.md files")
+    parser.add_argument("--out", required=True, help="Output graph JSON path")
     args = parser.parse_args()
 
-    if not args.crosswalk_dir.exists():
-        print(f"[ERROR] crosswalk-dir not found: {args.crosswalk_dir}", file=sys.stderr)
-        sys.exit(1)
-
-    print(f"Building research graph from: {args.crosswalk_dir}")
-    graph = build_graph(args.crosswalk_dir, args.project)
-
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(graph, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\n✅  Graph written to: {args.out}")
+    graph = build_graph(Path(args.crosswalk_dir))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(graph, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {out} with {len(graph['nodes'])} nodes and {len(graph['edges'])} edges")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

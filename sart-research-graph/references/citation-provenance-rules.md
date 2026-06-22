@@ -1,50 +1,62 @@
-# Citation Provenance Rules
+# Citation and Provenance Rules
 
-## Source Tier Hierarchy
+## Evidence Hierarchy
 
-| Tier | Source type | Examples |
-|------|------------|---------|
-| 1 | Peer-reviewed journals (SCOPUS/WoS indexed) | Field-leading journals, flagship society publications |
-| 1 | International standards (ISO, IEC, NIST, BIPM, IUPAC) | Normative technical documents |
-| 1 | National metrology institute publications | Calibration certificates, reference material certificates |
-| 2 | Peer-reviewed conference proceedings | Established field conferences |
-| 2 | Validated datasets with documentation | Institutional repositories, curated open data |
-| 2 | Technical reports from regulatory bodies | Agency guidance documents, official white papers |
-| 3 | Preprints with verifiable authorship | arXiv, field-specific servers |
-| 3 | Theses/dissertations | From accredited institutions |
-| X | Websites, blogs, Wikipedia | **Not acceptable** for scientific claims |
-| X | Predatory journals | Check exclusion lists |
+1. Internal study data and analysis code support the paper's own results.
+2. Standards and protocols support definitions, thresholds, and required procedures.
+3. Primary research supports specific mechanisms, method behavior, or empirical comparisons.
+4. Reviews support broad context and cautious rationale.
+5. Regulations support compliance relevance, not analytical performance.
 
----
+## Required Citation Data
+
+For each literature-derived claim, capture:
+
+- citation key or numeric citation.
+- source title.
+- authors when useful for auditability.
+- DOI or stable URL when available.
+- local PDF or note path when available.
+- exact location: page, table, figure, section, line, or paragraph.
+- evidence paraphrase.
+- caveat and allowed wording.
+
+## Internal Result Provenance
+
+For each study-result claim, capture:
+
+- data file path.
+- sheet/table/column or analysis object.
+- code file path and line/function when relevant.
+- generated figure/table path when relevant.
+- date/version if available.
 
 ## Writing Guardrails
 
-1. **Tier 1 required** for: quantitative performance claims, regulatory thresholds, normative statements
-2. **Tier 1–2 required** for: method validation claims, uncertainty statements, standards compliance
-3. **Never cite Tier X** in a scientific manuscript — trace back to the primary source
-4. **Currency rule:** Flag sources older than 10 years for method claims (fields evolve); seminal papers exempt
-5. **Self-citation limit:** Flag if more than 15% of citations are self-citations
+Use direct language for direct study observations:
 
----
+- The dataset contained...
+- The analysis showed...
+- The observed distribution...
 
-## Location Specification Requirements
+Use cautious language for indirect mechanisms:
 
-Every citation in a crosswalk **must** include a location field:
+- may reflect
+- could arise from
+- is consistent with
+- is compatible with
+- supports follow-up investigation into
 
-| Source type | Acceptable format |
-|------------|-----------------|
-| Journal article | `p. 4` / `p. 4, Table 2` / `p. 6, Fig. 3` / `pp. 8–9` |
-| Book or standard | `Section 4.3` / `Annex B, Table B.1` / `p. 45` |
-| Dataset | `Table S3, Supplementary` / `Dataset DOI, column name` |
-| Certificate | `Certificate p. 2, Table 1` |
+Avoid unsupported certainty:
 
-**Not acceptable:** `p. 4–12` (too broad), `see methods section` (insufficiently specific)
+- proved
+- confirmed
+- caused
+- definitively indicated
+- demonstrated the root cause
 
----
+## Graph Guardrails
 
-## DOI Policy
-
-- Every journal article must include a DOI where available (generally post-2000)
-- Verify DOIs resolve at doi.org before submission
-- Standards: cite fully by number, year, and title; public DOIs are not always available
-- Datasets: include persistent identifier (DOI, accession number, or repository URL)
+Do not create `supports`, `contradicts`, or `qualifies` edges without a source location.
+Do not merge contradictory evidence into a generic related edge.
+Do not let citation count substitute for claim support.

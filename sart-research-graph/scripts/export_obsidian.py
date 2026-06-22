@@ -1,161 +1,96 @@
 #!/usr/bin/env python3
-"""
-export_obsidian.py — SART Obsidian Notes Exporter
+"""Export SART research graph JSON to Obsidian-style Markdown notes."""
 
-Convert research_graph.json to Obsidian-style Markdown notes with
-YAML frontmatter and [[wikilinks]].
-
-Usage:
-    python export_obsidian.py --graph <project>/graph/research_graph.json \
-                              --out-dir <project>/exports/obsidian/
-
-Output folders:
-    obsidian/claims/       <- one note per Claim node
-    obsidian/papers/       <- one note per Paper node
-    obsidian/evidence/     <- one note per Evidence node
-    obsidian/sections/     <- one note per ManuscriptSection node
-    obsidian/methods/      <- one note per Method/Standard node
-    obsidian/datasets/     <- one note per Dataset node
-
-Requirements: Python standard library only.
-"""
+from __future__ import annotations
 
 import argparse
 import json
 import re
-import sys
+from collections import defaultdict
 from pathlib import Path
 
-TYPE_FOLDER = {
+
+FOLDER_BY_TYPE = {
     "Claim": "claims",
     "Paper": "papers",
     "Evidence": "evidence",
-    "CounterEvidence": "evidence",
     "ManuscriptSection": "sections",
     "Method": "methods",
-    "Standard": "methods",
     "Dataset": "datasets",
-    "Limitation": "claims",
-    "Recommendation": "claims",
 }
 
 
-def safe_filename(text: str) -> str:
-    return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", text)[:80]
+def filename(text: str) -> str:
+    text = re.sub(r"[^A-Za-z0-9_.-]+", "_", text.strip())
+    return text.strip("_")[:120] or "node"
 
 
-def build_note(node: dict, edges: list[dict], nodes_by_id: dict[str, dict]) -> str:
-    ntype = node.get("type", "")
-    nid = node["id"]
-
-    # YAML frontmatter
-    meta_lines = [
-        "---",
-        f'id: "{nid}"',
-        f'type: "{ntype}"',
-    ]
-    if node.get("citekey"):
-        meta_lines.append(f'citekey: "{node["citekey"]}"')
-    if node.get("year"):
-        meta_lines.append(f'year: {node["year"]}')
-    if node.get("doi"):
-        meta_lines.append(f'doi: "{node["doi"]}"')
-    if node.get("status"):
-        meta_lines.append(f'status: "{node["status"]}"')
-    if node.get("claim_type"):
-        meta_lines.append(f'claim_type: "{node["claim_type"]}"')
-    meta_lines.append("---")
-    meta_lines.append("")
-
-    # Title
-    if ntype == "Paper":
-        title = node.get("title") or node.get("citekey", nid)
-        body = [f"# {title}", ""]
-        authors = node.get("authors", [])
-        if authors:
-            body.append(f"**Authors:** {', '.join(authors)}")
-        if node.get("year"):
-            body.append(f"**Year:** {node['year']}")
-        if node.get("journal"):
-            body.append(f"**Journal:** {node['journal']}")
-        if node.get("doi"):
-            body.append(f"**DOI:** [{node['doi']}](https://doi.org/{node['doi']})")
-        if node.get("abstract"):
-            body.extend(["", "## Abstract", "", node["abstract"][:500] + ("..." if len(node.get("abstract","")) > 500 else "")])
-    elif ntype == "Claim":
-        body = [f"# Claim: {nid}", "", node.get("text", ""), ""]
-        if node.get("caveat"):
-            body.extend([f"**Caveat:** {node['caveat']}", ""])
-        if node.get("status"):
-            body.extend([f"**Evidence status:** {node['status']}", ""])
-    elif ntype == "Evidence":
-        src = node.get("source_paper", "")
-        src_note = f"[[{src}]]" if src else "unknown"
-        body = [f"# Evidence: {nid}", "", f"**Source:** {src_note}", ""]
-        if node.get("location"):
-            body.append(f"**Location:** {node['location']}")
-        if node.get("summary"):
-            body.extend(["", "## Summary", "", node["summary"]])
-    elif ntype == "ManuscriptSection":
-        body = [f"# Section: {node.get('name', nid)}", ""]
-    else:
-        body = [f"# {ntype}: {node.get('name') or node.get('title') or nid}", ""]
-
-    body.append("")
-
-    # Backlinks section
-    outgoing = [(e["target"], e["type"]) for e in edges if e["source"] == nid]
-    incoming = [(e["source"], e["type"]) for e in edges if e["target"] == nid]
-
-    if outgoing:
-        body.append("## Links →")
-        for tgt_id, rel in outgoing:
-            tgt = nodes_by_id.get(tgt_id, {})
-            tgt_label = tgt.get("citekey") or tgt.get("name") or tgt.get("title") or tgt_id
-            body.append(f"- `{rel}` → [[{tgt_id}|{tgt_label}]]")
-        body.append("")
-
-    if incoming:
-        body.append("## ← Linked from")
-        for src_id, rel in incoming:
-            src = nodes_by_id.get(src_id, {})
-            src_label = src.get("citekey") or src.get("name") or src.get("title") or src_id
-            body.append(f"- [[{src_id}|{src_label}]] `{rel}`")
-        body.append("")
-
-    return "\n".join(meta_lines + body)
+def yaml_value(value: str) -> str:
+    return json.dumps(value or "")
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Export SART graph to Obsidian-style Markdown notes.")
-    parser.add_argument("--graph", required=True, type=Path)
-    parser.add_argument("--out-dir", required=True, type=Path)
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--graph", required=True, help="Input research_graph.json")
+    parser.add_argument("--out-dir", required=True, help="Output Obsidian vault/folder")
     args = parser.parse_args()
 
-    if not args.graph.exists():
-        print(f"[ERROR] Graph not found: {args.graph}", file=sys.stderr)
-        sys.exit(1)
+    graph = json.loads(Path(args.graph).read_text(encoding="utf-8"))
+    nodes = {node["id"]: node for node in graph.get("nodes", [])}
+    incoming: dict[str, list[dict]] = defaultdict(list)
+    outgoing: dict[str, list[dict]] = defaultdict(list)
+    for edge in graph.get("edges", []):
+        outgoing[edge["source"]].append(edge)
+        incoming[edge["target"]].append(edge)
 
-    graph = json.loads(args.graph.read_text(encoding="utf-8"))
-    nodes = graph.get("nodes", [])
-    edges = graph.get("edges", [])
-    nodes_by_id = {n["id"]: n for n in nodes}
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    written = 0
-    for node in nodes:
-        ntype = node.get("type", "Other")
-        folder = TYPE_FOLDER.get(ntype, "other")
-        out_dir = args.out_dir / folder
-        out_dir.mkdir(parents=True, exist_ok=True)
+    for node in nodes.values():
+        node_type = node.get("type", "Node")
+        folder = out_dir / FOLDER_BY_TYPE.get(node_type, "nodes")
+        folder.mkdir(parents=True, exist_ok=True)
+        note_name = filename(node["id"])
+        path = folder / f"{note_name}.md"
+        data = node.get("data", {})
 
-        note = build_note(node, edges, nodes_by_id)
-        label = node.get("citekey") or node.get("name") or node.get("title") or node["id"]
-        filename = safe_filename(f"{node['id']}") + ".md"
-        (out_dir / filename).write_text(note, encoding="utf-8")
-        written += 1
+        lines = [
+            "---",
+            f"type: {yaml_value(node_type)}",
+            f"node_id: {yaml_value(node['id'])}",
+            f"label: {yaml_value(node.get('label', ''))}",
+            "---",
+            "",
+            f"# {node.get('label', node['id'])}",
+            "",
+        ]
 
-    print(f"✅  Wrote {written} Obsidian notes to: {args.out_dir}")
+        if data:
+            lines.extend(["## Metadata", ""])
+            for key in sorted(data):
+                if data[key]:
+                    lines.append(f"- {key}: {data[key]}")
+            lines.append("")
+
+        if incoming[node["id"]]:
+            lines.extend(["## Incoming", ""])
+            for edge in incoming[node["id"]]:
+                source = nodes.get(edge["source"], {"label": edge["source"]})
+                lines.append(f"- {edge['type']} from [[{edge['source']}]] - {source.get('label', edge['source'])}")
+            lines.append("")
+
+        if outgoing[node["id"]]:
+            lines.extend(["## Outgoing", ""])
+            for edge in outgoing[node["id"]]:
+                target = nodes.get(edge["target"], {"label": edge["target"]})
+                lines.append(f"- {edge['type']} to [[{edge['target']}]] - {target.get('label', edge['target'])}")
+            lines.append("")
+
+        path.write_text("\n".join(lines), encoding="utf-8")
+
+    print(f"Wrote Obsidian notes to {out_dir}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

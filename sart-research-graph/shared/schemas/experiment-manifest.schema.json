@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sart.local/schemas/experiment-manifest.schema.json",
+  "type": "object",
+  "required": ["schema", "declaration", "experiments"],
+  "properties": {
+    "schema": {"const": "sart-experiment-manifest-v1"},
+    "declaration": {"enum": ["no_experiments_declared", "experiments_declared"]},
+    "experiments": {"type": "array", "items": {"type": "object", "required": ["experiment_id", "command", "data_files", "code_files", "output_files", "planned_vs_executed", "known_limitations"]}}
+  }
+}

@@ -1,471 +1,261 @@
 ---
-name: sart-research-graph
-description: >
-  SART Research Graph — evidence-governance layer between literature reading and manuscript writing.
-  Builds auditable argument graphs from research questions, BibTeX/Zotero sources, PDF notes,
-  citation crosswalks, and manuscript claims. Exports Mermaid diagrams, Obsidian Canvas/notes,
-  Cytoscape interactive HTML, and browser-ready HTML bundles. Integrates with deep-research,
-  academic-paper, academic-paper-reviewer, and academic-pipeline as the SART evidence control layer.
-  ALWAYS use this skill when the user mentions: citation graph, argument graph, claim extraction,
-  crosswalk, provenance, evidence map, Obsidian notes from sources, Mermaid from citations,
-  BibTeX/Zotero ingestion, scientific anti-slop, claim-evidence linking, graph provenance,
-  "SART", "build graph", "map my sources", "visualize citations", "evidence audit".
-metadata:
-  version: "1.0.0"
-  base_workflow: "SART Research Graph Workflow (Structured Argument Research Toolkit)"
-  integrated_with: "academic-research-skills v3.x (Cheng-I Wu, CC BY-NC 4.0)"
-  last_updated: "2026-06-10"
+name: sart-research-graph-workflow
+description: Build reusable SART-branded academic research workflows and per-study project packages that convert research questions, raw/scraped data, project references, templates, source evidence, analysis code, manuscript claims, abstracts, graphical abstracts, citation crosswalks, reviewer concerns, research-pipeline state, and visual communication needs into evidence-grounded argument graphs, Obsidian-style notes, Mermaid/Cytoscape exports, writing-ready claim-evidence maps, review-response plans, final integrity checks, process records, and supplementary/submission packages. Use when starting a new research project, planning literature reviews, auditing citations, mapping scientific arguments, preparing abstracts, graphical abstracts, Related Work or Discussion sections, responding to reviewers, coordinating research-to-publication workflows, recording AI analysis memos, managing venue templates, or turning PDFs/BibTeX/Zotero exports/citation_crosswalk_*.md files into a defensible manuscript workflow.
 ---
 
-# SART Research Graph
+# SART Research Graph Workflow
 
-**Tagline:** *From literature to defensible scientific argument.*
+Current package version: read `VERSION`. For changes and release notes, read `CHANGELOG.md`.
 
-SART Research Graph is the evidence control layer between reading sources and writing prose. It structures the relationship between claims and evidence before any manuscript text is drafted.
+## Purpose
 
-This skill is the **fifth component** of SART Research Skills, operating in parallel with:
+Use this skill to run the SART research workflow: move from research question to evidence library, claim extraction, crosswalk verification, argument graph, visualization export, manuscript writing, review response, and final integrity checks.
 
-| Skill | Role |
-|-------|------|
-| `deep-research` | Intake, literature search, Socratic guided research, PRISMA |
-| `academic-paper` | Write manuscript from verified argument graph |
-| `academic-paper-reviewer` | Peer review after manuscript is complete |
-| `academic-pipeline` | 10-stage full orchestrator |
-| **`sart-research-graph`** | **Evidence control layer: graph ↔ crosswalk ↔ provenance** |
+In this public release, `SART` is used as a project/workflow name and may be read as `Structured Argument Research Toolkit`. The maintainer profile is intentionally generalized for public sharing. See `references/author-profile.md` when the user's task needs professional positioning or biography.
 
----
+This Codex skill is the clean-room, Codex-native evidence graph and research suite workflow synthesized from the public `duvuvan/SART-Research-Skills` suite architecture, mature workflow patterns observed in `Imbad0202/academic-research-skills`, and the deterministic SART graph/export scripts in this skill. Use `references/upstream-repo-synthesis.md` when documenting the design rationale or deciding what to port next. Use `references/individual-skill-equivalents.md` when the task requires capability-equivalent coverage for the individual skills in those repositories.
 
-## Core Rules
+This skill pairs with:
 
-1. **No important claim without a source location** — every claim requires a specific page, table, figure, or line reference
-2. **No citation without an evidence role** — every citation must state its evidentiary function
-3. **No mechanism without a caveat unless directly tested** — mechanistic claims require a caveat unless confirmed by the study's own data
-4. **No paragraph without an argument role** — every paragraph must serve a function in the argument
-5. **No graph edge without provenance** — every graph relationship must have a traceable source
+- `academic-research-suite` for intake, literature review, and research pipeline planning.
+- `research-claim-crosswalk` for claim-source verification before prose edits.
+- `research-paper-writing` for reviewer-friendly manuscript sections after the graph is evidence-locked.
 
-> ⚠️ **IRON RULE:** Do not draft manuscript prose until the crosswalk has passed and graph provenance has been validated.
+## Core Rule
 
----
+Do not treat graph visualization as decoration. Build the graph as a scientific control layer:
 
-## Position in the Extended SART Pipeline
+1. No important claim without a source location.
+2. No citation without an evidence role.
+3. No mechanism without a caveat unless directly tested.
+4. No paragraph without an argument role.
+5. No graph edge without provenance.
 
-```
-[deep-research]         ← Stage 1: RQ, literature search, Socratic
-        |
-[sart-research-graph]  ← Evidence layer (runs in parallel with Stage 1–2)
-  Intake → Source ingestion → Claim extraction → Crosswalk
-  → Graph build → Provenance validation → Export
-        |
-[academic-paper]        ← Stage 2: Write from verified graph
-        |
-[academic-pipeline]     ← Stage 2.5–5: Integrity → Review → Revise → Finalize
-```
+## Workflow
 
----
-
-## Workflow (13 Steps)
-
-### Step 1: Intake
-
-Define the research frame — save to `intake/`:
-
-```
-intake/
-  research_question.md       ← main RQ, FINER criteria
-  scope.md                   ← in-scope / out-of-scope
-  inclusion_exclusion.md     ← inclusion/exclusion criteria
-  search_strategy.md         ← Boolean strings, databases
-  target_section.md          ← target manuscript section
-  argument_hypothesis.md     ← expected argument direction
-  evidence_types.md          ← permitted evidence types
-  known_uncertainties.md     ← known uncertainties
-```
-
-**If the RQ is still vague:** trigger `deep-research` mode `socratic` first, then return here.
-
----
-
-### Step 2: Source Ingestion
-
-Collect source materials into `sources/`:
-
-```
-sources/
-  papers/         ← PDF files
-  bib/            ← .bib files (Better BibTeX / Zotero export)
-  zotero/         ← CSL JSON exports
-  notes/          ← PDF annotations, reading notes
-  normalized/     ← Docling ingestion output
-    markdown/
-    docling_json/
-    manifest.json
-```
-
-**Ingestion scripts:**
+Before any research-specific work, create or select a project/pipeline package. Use `references/project-pipeline-package.md`. For a new study, run:
 
 ```bash
-# BibTeX ingestion
-python scripts/ingest_bibtex.py \
-  --bib sources/bib/references.bib \
-  --out graph/bibliography_graph.json \
-  --manifest graph/bibliography_manifest.json
-
-# Zotero/CSL JSON ingestion
-python scripts/ingest_csl_json.py \
-  --csl sources/zotero/references.json \
-  --out graph/bibliography_graph.json
-
-# Enrich with OpenAlex + Semantic Scholar (optional)
-python scripts/enrich_scholarly_metadata.py \
-  --graph graph/bibliography_graph.json \
-  --out graph/bibliography_graph.json \
-  --provider both \
-  --report graph/enrichment_report.json
-
-# Docling PDF/DOCX normalization (requires: pip install docling)
-python scripts/docling_ingest.py \
-  --input sources/ \
-  --out-dir sources/normalized/
+python "<skill>/scripts/init_sart_project.py" --project-root "<workspace>/<study-folder>" --title "<study title>" --version "v0.1" --skill-version "<current VERSION>"
 ```
 
-**Source hierarchy** (see `references/citation-provenance-rules.md`):
-- Tier 1: Peer-reviewed journals (SCOPUS/WoS indexed), international standards, national metrology publications
-- Tier 2: Reputable conference proceedings, validated datasets, institutional technical reports
-- Tier 3: Preprints (arXiv, field-specific servers), grey literature
-- Exclude: Blogs, unverified web sources, predatory journals
+Do not store raw data, scraping outputs, code, AI memos, or reviewer-facing artifacts only in chat. Put them in the project package.
 
----
+0. **Mode, decision style, and continuity check**
+   - Treat the package as the backward-compatible SART Research Suite described in `suite/README.md`.
+   - Route substantial requests with `scripts/suite_router.py` to `sart-deep-research`, `sart-research-graph`, `sart-paper-writing`, `sart-paper-reviewer`, or `sart-integrity`; retain the top-level skill as orchestrator.
+   - Save the generated handoff under `08_ProcessRecord/handoffs/` and read the selected component contract under `suite/<component>/SKILL.md`.
+   - Choose the operating mode from `references/research-operating-model.md`: `intake`, `literature-review`, `claim-audit`, `graph-build`, `writing-handoff`, `review-response`, `final-integrity`, or `graphical-abstract`.
+   - Choose the decision style from `references/decision-dialogue-module.md`: `guided`, `delegated`, `hybrid`, or `audit-only`.
+   - If the user has not chosen a style, default to `hybrid`: ask for strategic decisions, self-select operational details, and record assumptions.
+   - If the user delegates the full pipeline, select a conservative preset from `references/decision-dialogue-module.md`, create/update `08_ProcessRecord/decision_profile.md`, and proceed while recording assumptions.
+   - If the project will continue across sessions, create or update the SART Material Passport from `references/material-passport.md`.
+   - Record the active skill version from `VERSION` in the passport or run notes.
+   - Record important AI recommendations with `scripts/record_ai_recommendation.py` or in `09_Analysis_Memo/ai_recommendation_log.md`.
 
-### Step 3: Claim Extraction
+At every major gate, challenge unclear scope before proceeding. Ask concise questions such as source depth (`<30`, `<50`, `<80`, `<100`, `>100`), commodity/product count (`1-2`, `3-5`, `6-10`, `>10`), evidence threshold, graph scope, and autonomy level. If the user says to proceed, use the closest delegated preset and record it.
 
-Extract claims into stable IDs (`C-001`, `C-002`, ...):
+1. **Intake**
+   - Define research question, scope, inclusion/exclusion criteria, target section, and expected argument.
+   - If the task is broad literature planning, use `references/deep-research-module.md`; optionally coordinate with `academic-research-suite` if installed.
+   - Save or ask for an intake file when the project will continue across sessions.
+   - Do not leave intake until Gate 0 in `references/research-operating-model.md` is satisfied or gaps are explicit.
+   - Select the deep-research mode from `references/deep-research-module.md`: `full`, `quick`, `review`, `lit-review`, `three-way-scan`, `fact-check`, `socratic`, or `systematic-review`.
 
-**Claim types** (see `references/claim-taxonomy.md`):
+2. **Source ingestion**
+   - Gather `.bib`, CSL JSON/Zotero exports, PDF notes, manuscript drafts, and existing `citation_crosswalk_*.md`.
+   - Ingest bibliography metadata into Paper nodes with `scripts/ingest_bibtex.py` or `scripts/ingest_csl_json.py`.
+   - Optionally enrich Paper nodes through OpenAlex or Semantic Scholar with `scripts/enrich_scholarly_metadata.py`.
+   - For PDFs, DOCX, PPTX, XLSX, HTML, LaTeX, Markdown, images, or mixed document folders, use the optional Docling adapter in `references/docling-ingestion.md`.
+   - Record raw, scraped, processed, or external data acquisition with `scripts/record_data_acquisition.py`.
+   - Prefer local, project-owned sources over web-only recall.
+   - For unknown or current bibliographic metadata, verify through primary metadata services when needed.
+   - For systematic reviews, use `references/systematic-review-meta-analysis.md`, preserve raw exports, and populate the project screening, risk-of-bias, and effect-size CSVs.
+   - Run `scripts/deep_research_engine.py validate-protocol` before treating screening outputs as complete. Preserve deduplication audits, contradiction inventories, and literature-monitor deltas.
+   - Run `scripts/systematic_review.py` only after effect definitions and pooling assumptions are recorded.
 
-| Type | Meaning |
-|------|---------|
-| `background` | Field context, prior findings |
-| `method` | Analytical method, protocol, standard, procedure |
-| `result` | Current study observation or finding |
-| `mechanism` | Explanatory claim — **MUST have caveat** |
-| `limitation` | Boundary conditions, uncertainty, missing data |
-| `recommendation` | Proposed practice or future work |
-| `counterclaim` | Contradictory or alternative evidence |
-| `definition` | Term, metric, or standard definition |
-
-**Separate:** study-result claims (from internal data) from literature/background claims (from external sources).
-
----
-
-### Step 4: Crosswalk Verification
-
-Create or update `crosswalks/citation_crosswalk_<section>.md`:
-
-```markdown
-| Manuscript claim / section role | Source type | Citation / key | Source title | Location | Evidence used | Use and caveat |
-|---|---|---|---|---|---|---|
-| [claim text] | review | Author2023 | Source title | p. 4, Table 2 | Brief description of what the source says | supported / cautiously supported + any caveat |
-```
-
-**Evidence status:**
-- `supported` — source confirms directly
-- `cautiously supported` — source confirms indirectly or in a different context
-- `unsupported` — no matching source found
-- `contradictory` — source contradicts the claim
-- `needs evidence` — important claim, no source yet
-
-> **Standalone claim audit:** To audit a single passage without a full graph, use `references/claim-source-linking.md`.
-
----
-
-### Step 5: Graph Build
+3. **Claim extraction**
+   - Extract claims into the taxonomy in `references/claim-taxonomy.md`.
+   - Assign stable claim IDs such as `C-001`, `C-002`, etc.
+   - Separate study-result claims from literature/background claims.
+   - For normalized Markdown drafts or notes, generate a candidate crosswalk scaffold:
 
 ```bash
-python scripts/build_research_graph.py \
-  --crosswalk-dir crosswalks/ \
-  --out graph/research_graph.json
+python "<skill>/scripts/extract_claims_from_markdown.py" --input "<project>/normalized/markdown" --out "<project>/crosswalks/citation_crosswalk_extracted.md"
 ```
 
-**Graph schema** (see `references/graph-schema.md`):
+4. **Crosswalk verification**
+   - Use `research-claim-crosswalk` before revising manuscript prose.
+   - Create or update `citation_crosswalk_<section_slug>.md`.
+   - Mark each major claim as supported, cautiously supported, unsupported, contradictory, or needs evidence.
+   - Treat this as the mandatory pre-writing integrity gate.
+   - Run `scripts/verify_citations.py` for identifier existence and `scripts/audit_claim_faithfulness.py` for local full-text locator support. Do not merge these verdicts.
 
-**Node types:** `Paper`, `Claim`, `Evidence`, `CounterEvidence`, `Method`, `Dataset`, `Standard`, `ManuscriptSection`, `Limitation`, `Recommendation`
-
-**Edge types:** `supports`, `contradicts`, `qualifies`, `derived_from`, `belongs_to_section`, `uses_method`, `requires_caution`
-
----
-
-### Step 6: Provenance Validation
+5. **Graph build**
+   - Use `references/graph-schema.md` for node and edge types.
+   - For MVP graph generation from crosswalk files, run:
 
 ```bash
-python scripts/validate_graph_provenance.py \
-  --graph graph/research_graph.json
+python "<skill>/scripts/build_research_graph.py" --crosswalk-dir "<project>" --out "<project>/graph/research_graph.json"
 ```
 
-**Pass criteria:**
-- Every evidence edge has a source location
-- No unsupported non-limitation claims
-- All mechanism claims have a `requires_caution` edge
-
-**FAIL → do not proceed to Steps 7 and 12.**
-
----
-
-### Step 7: Export Mermaid
+   - Run provenance validation before any writing handoff:
 
 ```bash
-python scripts/export_mermaid.py \
-  --graph graph/research_graph.json \
-  --out graph/argument_graph.mmd
+python "<skill>/scripts/validate_graph_provenance.py" --graph "<project>/graph/research_graph.json"
 ```
+   - Store the machine-readable report under `05_Integrity/reports/` and advance the mandatory graph gate only through `scripts/pipeline_gate.py` with recorded approval.
 
-Renders in Obsidian, GitHub, and any Markdown viewer.
-
-**Inline mode (no scripts):** When the user provides a crosswalk or source list, Claude can generate Mermaid directly in the chat using formats defined in `references/citation-graph-visual.md`.
-
----
-
-### Step 8: Export Obsidian Notes
+6. **Visualization export**
+   - Export Mermaid for quick Markdown review:
 
 ```bash
-python scripts/export_obsidian.py \
-  --graph graph/research_graph.json \
-  --out-dir exports/obsidian/
+python "<skill>/scripts/export_mermaid.py" --graph "<project>/graph/research_graph.json" --out "<project>/graph/argument_graph.mmd"
 ```
 
-Output:
-```
-exports/obsidian/
-  claims/     ← one .md file per Claim node (YAML frontmatter + wikilinks)
-  papers/     ← one .md file per Paper node
-  evidence/
-  sections/
-  methods/
-  datasets/
-```
-
----
-
-### Step 9: Export Cytoscape Interactive HTML
+   - Export Obsidian-style notes:
 
 ```bash
-python scripts/export_cytoscape.py \
-  --graph graph/research_graph.json \
-  --out graph/cytoscape.json
-
-python scripts/export_cytoscape_html.py \
-  --cytoscape graph/cytoscape.json \
-  --out graph/research_graph.html
+python "<skill>/scripts/export_obsidian.py" --graph "<project>/graph/research_graph.json" --out-dir "<project>/exports/obsidian"
 ```
 
-HTML viewer: search, layout switching, node/edge type filters, label toggle, neighborhood focus, provenance sidebar, PNG export.
-
----
-
-### Step 10: Export Obsidian Notes HTML
+   - Export Cytoscape.js elements for interactive visualization:
 
 ```bash
-python scripts/export_obsidian_html.py \
-  --notes-dir exports/obsidian/ \
-  --out exports/obsidian_notes.html
+python "<skill>/scripts/export_cytoscape.py" --graph "<project>/graph/research_graph.json" --out "<project>/graph/cytoscape.json"
 ```
 
----
-
-### Step 11: Export Research HTML Bundle
+   - Export browser-viewable HTML when the user wants immediate visual inspection:
 
 ```bash
-python scripts/export_research_html_bundle.py \
-  --project . \
-  --out exports/research_html/index.html \
-  --title "Project Research Bundle"
+python "<skill>/scripts/export_cytoscape_html.py" --cytoscape "<project>/graph/cytoscape.json" --out "<project>/graph/research_graph.html"
+python "<skill>/scripts/export_obsidian_html.py" --notes-dir "<project>/exports/obsidian" --out "<project>/exports/obsidian_notes.html"
+python "<skill>/scripts/export_research_html_bundle.py" --project "<project>" --out "<project>/exports/research_html/index.html"
 ```
 
-Single HTML dashboard linking graph viewer, notes viewer, crosswalks, Mermaid, and graph JSON.
+7. **Writing integration**
+   - Use `references/paper-writing-module.md` and optionally `research-paper-writing` only after supported claims and caveats are visible.
+   - Draft from the graph and crosswalk, not from memory.
+   - Keep the output contract: section outline, revised paragraphs, claim-evidence map, reviewer-risk notes.
+   - For reviewer comments or revision tasks, enter `review-response` mode, use `references/reviewer-module.md`, and map each requested change back to affected claim IDs before rewriting.
+   - Select one of the eleven modes in `references/paper-writing-module.md`. Keep generator and evaluator passes separate.
+   - For `format-convert` to LaTeX, load `references/latex-formatting.md`; choose a profile, preserve the official template source, compile when a TeX engine exists, inspect the PDF, and retain the build report.
+   - Prepare independent reviewer roles with `scripts/reviewer_engine.py`; use its re-review and calibration commands when applicable.
+   - For full/methodology review, require a valid sprint contract and paper-blind precommitment before paper-visible review. Run deterministic synthesis and score-trajectory checks before editorial disposition.
 
----
+8. **Scientific anti-slop pass**
+   - After drafting, use `references/scientific-anti-slop-writing.md` to remove AI-like prose patterns.
+   - Preserve citations, caveats, technical terms, uncertainty language, and claim-evidence alignment.
+   - Produce a separate revised draft and Markdown comparison/audit; do not overwrite the original.
+   - Require user review and explicit approval before applying the proposed revision to the source manuscript.
+   - Run a final crosswalk safety check if prose changed claim strength.
 
-### Step 12: Writing Integration
+9. **Integrity pipeline and graphical abstract**
+   - For full research-to-publication orchestration, follow `references/integrity-pipeline-module.md`.
+   - For visual communication, use `references/graphical-abstract-module.md`.
+   - Use `references/experiment-and-figure-integrity.md` for experiment declarations, reproducibility locks, and figure/table lineage.
+   - Use `references/cross-model-verification.md` only with explicit consent; cross-model output is advisory and never replaces deterministic gates.
+   - If project data files exist, run `scripts/audit_data_integrity.py`; final integrity will require its passing report.
+   - Use `scripts/vision_figure_audit.py` only as an optional semantic layer after deterministic figure/table lineage checks.
+   - Advance stages with `scripts/pipeline_gate.py`. Graph and final-integrity approvals are mandatory.
+   - Generate a browser-viewable graphical abstract draft when graph data exists:
 
-Only after provenance validation passes:
-
-```
-Use academic-paper to draft [section X] from the verified SART argument graph.
-Use only claims with status "supported" or "cautiously supported".
-Preserve all caveats. Do not introduce claims outside the graph.
-```
-
-**Required output from academic-paper:**
-- Section outline with paragraph roles
-- Revised prose
-- Claim-evidence map
-- Reviewer-risk notes
-
-**After drafting:** run the Scientific Anti-Slop Pass (Step 13).
-
----
-
-### Step 13: Scientific Anti-Slop Pass
-
-After drafting from a verified graph, run the prose polish pass defined in `references/scientific-anti-slop-writing.md`.
-
-**Mandatory procedure:**
-1. Produce a **separate revised draft** — do not overwrite the original
-2. Produce a **Markdown comparison/audit table** (before/after for each change)
-3. **Wait for user review and explicit approval** before applying changes to the source manuscript
-4. Run a crosswalk safety check if prose changes affect claim strength
-
----
-
-## Recommended Project Layout
-
-```
-research_project/
-  intake/
-    research_question.md
-    scope.md
-    inclusion_exclusion.md
-    search_strategy.md
-  sources/
-    papers/
-    bib/
-    zotero/
-    notes/
-    normalized/
-  crosswalks/
-    citation_crosswalk_introduction.md
-    citation_crosswalk_methods.md
-    citation_crosswalk_discussion.md
-  graph/
-    bibliography_graph.json
-    research_graph.json
-    argument_graph.mmd
-    cytoscape.json
-    research_graph.html
-  manuscript/
-  exports/
-    obsidian/
-    obsidian_notes.html
-    research_html/
-      index.html
+```bash
+python "<skill>/scripts/export_graphical_abstract.py" --graph "<project>/graph/research_graph.json" --out-html "<project>/exports/graphical_abstract.html" --out-svg "<project>/exports/graphical_abstract.svg"
 ```
 
----
-
-## Output Contract
-
-After each step, return:
-
-1. Current workflow stage
-2. Files read or generated
-3. Claim/evidence gaps blocking progression
-4. Graph/export artifacts produced
-5. Recommended next action: verify sources / revise crosswalk / inspect graph / draft prose
-
----
-
-## Integration with Other SART Skills
-
-### sart-research-graph → deep-research
-- **Handoff:** RQ from `intake/research_question.md` as input for `deep-research` socratic mode
-- **Receive:** Annotated bibliography, synthesis report → ingest into graph
-
-### deep-research → sart-research-graph
-- **Handoff from deep-research:** Bibliography Agent output → `ingest_bibtex.py` or manual crosswalk
-- **Trigger:** After Phase 3 (ANALYSIS) of deep-research, suggest building a citation graph
-
-### sart-research-graph → academic-paper
-- **Handoff:** Verified crosswalk + `research_graph.json` + `argument_graph.mmd`
-- **IRON RULE:** academic-paper may only draft after graph provenance PASS
-
-### academic-pipeline Stage 2.5/4.5
-- **Claim-Source Linking** (Phase F) — see `references/claim-source-linking.md`
-- **Integrity verification agent** reads SART crosswalk files as evidence baseline
-
----
-
-## Quick Mode Guide
-
-| Situation | Steps needed |
-|-----------|-------------|
-| Only need Mermaid/Obsidian from a source list | Steps 3 → 5 → 7/8 (inline, no scripts) |
-| Audit citations in one passage | `references/claim-source-linking.md` standalone |
-| Full workflow from BibTeX → graph → manuscript | Steps 1–13 |
-| Anti-slop only (draft already exists) | Step 13 directly |
-| Verify sources before submission | Step 4 (crosswalk) + Step 6 (validate) |
-
----
+10. **Version and update log**
+   - When the skill itself changes, update `VERSION` and `CHANGELOG.md`.
+   - For public releases, follow `references/versioning-and-update-log.md` and `GITHUB_READINESS.md`.
 
 ## Reference Files
 
-| File | When to load |
-|------|-------------|
-| `references/claim-taxonomy.md` | Classifying claim types and statuses |
-| `references/graph-schema.md` | Building or debugging graph JSON |
-| `references/citation-provenance-rules.md` | Source tier hierarchy, writing guardrails |
-| `references/scientific-anti-slop-writing.md` | Step 13: prose polish pass |
-| `references/claim-source-linking.md` | Per-claim citation audit (standalone or Phase F) |
-| `references/citation-graph-visual.md` | Inline Mermaid/Obsidian Canvas generation (no scripts) |
+Load only the needed reference:
 
----
+- Public maintainer profile and professional positioning: `references/author-profile.md`
+- Provenance, attribution, and external inspiration boundaries: `references/provenance-and-attribution.md`
+- Upstream repository comparison and clean-room synthesis plan: `references/upstream-repo-synthesis.md`
+- Individual skill equivalents and upgraded SART mode mapping: `references/individual-skill-equivalents.md`
+- Decision dialogue, user steering, and delegated pipeline presets: `references/decision-dialogue-module.md`
+- Consolidated research operating model and stage gates: `references/research-operating-model.md`
+- Deep research parity module: `references/deep-research-module.md`
+- Systematic review, PRISMA, risk-of-bias, and meta-analysis: `references/systematic-review-meta-analysis.md`
+- Paper writing parity module: `references/paper-writing-module.md`
+- LaTeX formatting, profile, build, and inspection workflow: `references/latex-formatting.md`
+- Reviewer parity module: `references/reviewer-module.md`
+- Integrity pipeline parity module: `references/integrity-pipeline-module.md`
+- Citation existence and claim-faithfulness: `references/citation-integrity-module.md`
+- Experiment/reproducibility and figure/table fidelity: `references/experiment-and-figure-integrity.md`
+- Cross-model verification and privacy boundary: `references/cross-model-verification.md`
+- Graphical abstract module: `references/graphical-abstract-module.md`
+- Project/pipeline package contract: `references/project-pipeline-package.md`
+- Cross-session continuity record: `references/material-passport.md`
+- Versioning and update-log procedure: `references/versioning-and-update-log.md`
+- Codex app installation and end-to-end runbook: `references/codex-app-usage-guide.md`
+- Workflow details: `references/sart-research-graph-workflow.md`
+- Scientific anti-slop writing pass: `references/scientific-anti-slop-writing.md`
+- Claim categories and statuses: `references/claim-taxonomy.md`
+- Graph data model: `references/graph-schema.md`
+- Citation and provenance rules: `references/citation-provenance-rules.md`
+- Docling-based document normalization: `references/docling-ingestion.md`
+- HTML export patterns inspired by `nexu-io/html-anything`: `references/html-anything-export-patterns.md`
+- Obsidian export conventions: `references/obsidian-export-format.md`
+- Suite component contracts and router overview: `suite/README.md`
+- Shared router registry, schemas, and templates: `shared/`
 
-## Scripts
+## Script Use
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/build_research_graph.py` | Parse crosswalk Markdown → `research_graph.json` |
-| `scripts/ingest_bibtex.py` | `.bib` → Paper nodes |
-| `scripts/ingest_csl_json.py` | Zotero/CSL JSON → Paper nodes |
-| `scripts/enrich_scholarly_metadata.py` | Enrich Paper nodes via OpenAlex/Semantic Scholar |
-| `scripts/docling_ingest.py` | PDF/DOCX/XLSX → normalized Markdown + Docling JSON |
-| `scripts/export_mermaid.py` | Graph JSON → Mermaid `.mmd` |
-| `scripts/export_cytoscape.py` | Graph JSON → Cytoscape elements JSON |
-| `scripts/export_cytoscape_html.py` | Cytoscape JSON → interactive HTML viewer |
-| `scripts/export_obsidian.py` | Graph JSON → Obsidian-style Markdown notes |
-| `scripts/export_obsidian_html.py` | Obsidian notes → HTML browser viewer |
-| `scripts/export_research_html_bundle.py` | Full project → HTML dashboard |
-| `scripts/validate_graph_provenance.py` | Check provenance completeness |
+Use scripts when the user asks to generate artifacts or when enough local crosswalk data exists:
 
----
+- `scripts/init_sart_project.py`: initialize the required per-study SART project package with data, process, memo, integrity, review, final, and supplementary folders.
+- `scripts/create_decision_profile.py`: create/update the workflow decision profile, including decision style, delegated preset, source-depth target, commodity count, outputs, open questions, and approval status.
+- `scripts/record_ai_recommendation.py`: append an AI recommendation record and create a dated analysis memo with evidence, assumptions, uncertainty, risks, alternatives, and user decision status.
+- `scripts/record_data_acquisition.py`: record raw/scraped/processed/external data provenance, optionally copy a local file, optionally retrieve a URL, and update scraping/retrieval logs.
+- `scripts/build_research_graph.py`: parse `citation_crosswalk_*.md` into graph JSON.
+- `scripts/docling_ingest.py`: optionally convert source documents into Markdown, Docling JSON, and an ingestion manifest.
+- `scripts/ingest_bibtex.py`: convert `.bib` references into graph Paper nodes.
+- `scripts/ingest_csl_json.py`: convert CSL JSON/Zotero exports into graph Paper nodes.
+- `scripts/extract_claims_from_markdown.py`: extract candidate claims from normalized Markdown into a crosswalk scaffold for human verification.
+- `scripts/enrich_scholarly_metadata.py`: optionally enrich Paper nodes with OpenAlex/Semantic Scholar metadata and citation/reference stubs.
+- `scripts/export_mermaid.py`: convert graph JSON to Mermaid.
+- `scripts/export_cytoscape.py`: convert graph JSON to Cytoscape.js element JSON.
+- `scripts/export_cytoscape_html.py`: convert Cytoscape JSON to browser-viewable interactive HTML with node-type filters, label toggle, search, neighborhood focus, provenance sidebar, layout switching, and PNG export.
+- `scripts/export_obsidian.py`: export graph nodes as Markdown notes with backlinks.
+- `scripts/export_obsidian_html.py`: build a browser-viewable HTML index for exported Obsidian-style notes.
+- `scripts/export_research_html_bundle.py`: build a reader-ready project HTML dashboard inspired by HTML Anything export principles.
+- `scripts/export_graphical_abstract.py`: create browser-viewable HTML and SVG graphical abstract drafts from `research_graph.json`.
+- `scripts/validate_graph_provenance.py`: check missing source locations, unsupported claims, and weak graph edges.
+- `scripts/systematic_review.py`: produce PRISMA accounting, risk-of-bias summaries, and basic meta-analysis outputs.
+- `scripts/deep_research_engine.py`: validate review protocols/search/screening, deduplicate records with audit, inventory contradictions, and monitor literature changes.
+- `scripts/verify_citations.py`: verify DOI/arXiv existence through four indexes with caching.
+- `scripts/audit_claim_faithfulness.py`: audit source locators and local textual support.
+- `scripts/pipeline_gate.py`: enforce pipeline transitions and mandatory approvals.
+- `scripts/experiment_reproducibility.py`: create/verify experiment provenance locks.
+- `scripts/verify_figure_table_fidelity.py`: verify artifact lineage and claim links.
+- `scripts/reviewer_engine.py`: prepare reviewer roles and sprint contracts, synthesize reports, verify re-review, calculate calibration metrics, and track score trajectories.
+- `scripts/cross_model_verify.py`: optional consent-gated independent model audit.
+- `scripts/suite_router.py`: route requests and create structured module handoffs.
+- `scripts/format_manuscript.py`: produce Markdown, native/Pandoc LaTeX, native TeX-compiled PDF, or optional Pandoc DOCX/PDF with run logs.
+- `scripts/latex_render.py`: native Markdown-to-LaTeX renderer with metadata, citations, math, lists, code, and tables.
+- `scripts/compile_latex.py`: compile and validate LaTeX with TeX/bibliography engines and machine-readable findings.
+- `scripts/generate_disclosure.py`: generate venue-linked disclosure drafts from actual use records.
+- `scripts/audit_data_integrity.py`: audit CSV/data-manifest structure, hashes, duplicates, missingness, and numeric validity.
+- `scripts/run_reviewer_team.py`: optional consent-gated independent reviewer runtime and editor synthesis.
+- `scripts/vision_figure_audit.py`: optional consent-gated semantic figure inspection.
 
-## Quality Checklists
+## Output Contract
 
-### Before Writing
-- [ ] Research question is explicit
-- [ ] Scope and exclusion criteria are defined
-- [ ] Sources are organized in the project layout
-- [ ] Major claims have stable IDs
-- [ ] Crosswalk files include source locations
-- [ ] Mechanistic claims include caveats
-- [ ] Graph JSON is generated
-- [ ] Provenance validation passes
-- [ ] Mermaid or Obsidian export has been reviewed
+When applying this workflow, return:
 
-### Before Final Manuscript Revision
-- [ ] Unsupported claims are removed or weakened
-- [ ] Study-result claims are supported by internal data
-- [ ] Literature claims are supported by sources with locations
-- [ ] Contradictory evidence is represented
-- [ ] Each paragraph has an argument role
-- [ ] AI-like filler phrases are removed
-- [ ] Scientific caveats are preserved
-- [ ] Anti-slop revisions reviewed in a separate draft before applying
-- [ ] Citations follow the target journal style
+1. Current workflow stage.
+2. Current skill version when relevant.
+3. Files read or generated.
+4. Claim/evidence gaps that block writing.
+5. Graph/export artifacts generated.
+6. Material Passport and project package updates.
+7. AI analysis memo or recommendation log updates when recommendations were made.
+8. Recommended next action: verify sources, revise crosswalk, inspect graph, draft prose, respond to reviewers, create graphical abstract, or run final integrity.
 
----
+## Attribution Rule
 
-## Limitations
-
-- This skill does not replace expert scientific judgment — it improves structure, provenance, and writing discipline
-- Markdown table parsing is intentionally simple — complex tables may need manual cleanup
-- PDF conversion via Docling may lose layout for difficult documents
-- OpenAlex/Semantic Scholar enrichment depends on API availability and rate limits
-- Graph quality depends on crosswalk quality
-
----
-
-## Attribution
-
-SART Research Graph integrates:
-- **SART Research Graph Workflow** (original, Structured Argument Research Toolkit)
-- **Academic Research Skills** by Cheng-I Wu (CC BY-NC 4.0)
-- Inspiration: Obsidian, Cytoscape.js, OpenAlex, Semantic Scholar, Docling (MIT), hardikpandya/stop-slop (MIT)
+When describing this skill publicly or in project documentation, state that SART Research Graph Workflow is an original Codex skill implementation that uses clean-room scripts and learns from public research-tool patterns. Do not imply endorsement by, or code reuse from, external repositories unless such reuse is explicitly present in the local files.

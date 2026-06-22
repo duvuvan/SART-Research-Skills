@@ -2,7 +2,7 @@
 
 > **From research question to defensible scientific publication.**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/your-org/SART-Research-Skills/releases/tag/v1.0.0)
+[![Version](https://img.shields.io/badge/version-v1.2.0-blue)](https://github.com/your-org/SART-Research-Skills/releases/tag/v1.2.0)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![Skills](https://img.shields.io/badge/skills-5-green)]()
 [![Platform](https://img.shields.io/badge/platform-Claude.ai%20%7C%20Claude%20Code%20%7C%20Cowork-purple)]()
@@ -36,11 +36,35 @@ Research question
 | [`deep-research`](./deep-research/) | v2.9.4 | 13-agent literature research — socratic guidance, PRISMA systematic review, fact-check |
 | [`academic-paper`](./academic-paper/) | v3.2.0 | 12-agent paper writing — IMRaD/review/case study, LaTeX, bilingual abstract, revision coaching |
 | [`academic-paper-reviewer`](./academic-paper-reviewer/) | v1.10.0 | 7-agent peer review — EIC + 3 reviewers + Devil's Advocate + calibration mode |
-| [`academic-pipeline`](./academic-pipeline/) | v3.12.0 | 10-stage full orchestrator — research → integrity check → review → revise → finalize |
+| [`academic-pipeline`](./academic-pipeline/) | v3.12.0 | 10-stage primary orchestrator with evidence-layer touchpoints (Stages 0, 1.5, 13) — research → integrity check → review → revise → finalize |
 
 ---
 
+## SART Research Suite
+
+```
+sart-research-suite             Router/orchestrator
+├── sart-deep-research          PRISMA, screening, RoB, meta-analysis
+├── sart-research-graph         Claim/evidence/argument graph
+├── sart-paper-writing          Drafting, format, revision, disclosure
+├── sart-paper-reviewer         Multi-reviewer, calibration, re-review
+├── sart-integrity              Citation/claim/data/figure verification
+└── shared                      Schemas, passport, gates, templates
+```
+
+### Component feature summary
+
+- `sart-research-suite` — router and orchestrator for the full SART workflow, enforcing stage boundaries, checkpoints, passport resume, audit gates, and cross-skill handoffs.
+- `sart-deep-research` — systematic literature research with PRISMA screening, source triage, risk-of-bias assessment, evidence synthesis, and optional meta-analysis support.
+- `sart-research-graph` — claim/evidence/argument graph builder with provenance validation, claim extraction, citation crosswalks, and Mermaid/Obsidian export.
+- `sart-paper-writing` — manuscript drafting, outline and structure generation, revision support, formatting conversion, bilingual abstract drafting, and disclosure/reporting guidance.
+- `sart-paper-reviewer` — multi-reviewer orchestration, reviewer calibration, Devil's Advocate analysis, review decision support, and re-review after revision.
+- `sart-integrity` — verification gate for citations, claims, data, figures, and provenance across draft and final validation cycles.
+- `shared` — shared schemas, Material Passport definitions, gating templates, cross-skill contracts, handoff standards, and reusable templates.
+
 ## SART Full Pipeline
+
+> Note: `academic-pipeline` orchestrates 10 primary stages. `sart-research-graph` adds evidence-layer touchpoints at Stage 0, Stage 1.5, and Stage 13 to strengthen intake, claim verification, and anti-slop auditing.
 
 ```
 [Stage 0]   sart-research-graph  ── Intake, evidence framing, scope definition
@@ -60,6 +84,8 @@ Research question
 [Stage 4.5] academic-pipeline    ── Final integrity check
                 ↓
 [Stage 5]   academic-paper       ── Format + finalize (MD → DOCX → LaTeX → PDF)
+                ↓
+[Stage 6]   academic-pipeline    ── Process summary (Paper creation record)
                 ↓
 [Stage 13]  sart-research-graph  ── Scientific anti-slop pass
 ```
@@ -150,7 +176,7 @@ claude
 
 ### `academic-pipeline` — Full Orchestrator
 
-- 10 stages with mandatory integrity checks at Stage 2.5 and 4.5
+- Core pipeline stages with mandatory integrity checks at Stage 2.5 and 4.5, plus evidence-layer touchpoints at Stage 0, 1.5, and 13
 - Adaptive checkpoints (FULL / SLIM / MANDATORY)
 - Cross-session resume via Material Passport
 - Collaboration depth observer (advisory)

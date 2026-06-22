@@ -38,76 +38,104 @@ This document defines all legal states, transition conditions, transition action
                                |
                     [Detect entry point & materials]
                                |
-         +----------+----------+----------+----------+
-         |          |          |          |          |
-         v          v          v          v          v
-    +--------+ +--------+ +--------+ +--------+ +--------+
-    |Stage 1 | |Stage 2 | |Stg 2.5 | |Stage 3 | |Stage 4 |
-    |RESEARCH| | WRITE  | |INTEGRIT| | REVIEW | | REVISE |
-    +---+----+ +---+----+ +---+----+ +---+----+ +---+----+
-        |          |          |          |          |
-   [checkpoint]   [checkpoint]   |     [checkpoint]  |
-        |          |          |          |          |
-        v          v          v          v          v
-   +--------+ +--------+ +---+----+    |          |
-   |Stage 2 | |Stg 2.5 | |PASS?   |    |          |
-   | WRITE  | |INTEGRIT| +---+----+    |          |
-   +---+----+ +---+----+     |         |          |
-                         +----+----+    |          |
-                         |         |    |          |
-                        Yes       No    |          |
-                         |     [Fix]    |          |
-                         |   [Re-verify]|          |
-                    [checkpoint]   |    |          |
-                         |         |    |          |
-                         v         |    |          |
-                    +--------+     |    |          |
-                    |Stage 3 | <---+    |          |
-                    | REVIEW |          |          |
-                    +---+----+          |          |
-                        |               |          |
-                   [DECISION]           |          |
-                        |               |          |
-              +---------+---------+     |          |
-              |         |         |     |          |
-            Accept    Minor     Major   |          |
-              |       Revision  Revision|          |
-              |         |         |     |          |
-              |    [checkpoint]  [checkpoint]      |
-              |         |         |     |          |
-              |         v         v     |          |
-              |    +--------+ +--------+|          |
-              |    |Stage 4 | |Stage 4 ||          |
-              |    | REVISE | | REVISE ||          |
-              |    +---+----+ +---+----+|          |
-              |        |          |     |          |
-              |   [checkpoint]   [checkpoint]      |
-              |        |          |     |          |
-              |        v          v     |          |
-              |    +--------+ +--------+           |
-              |    |Stg 3'  | |Stg 3'  |           |
-              |    |RE-REV. | |RE-REV. |           |
-              |    +---+----+ +---+----+           |
-              |        |          |                 |
-              |   [DECISION]  [DECISION]            |
-              |        |          |                 |
-              |     Accept      Major               |
-              |     /Minor        |                 |
-              |        |     [checkpoint]           |
-              |        |          |                 |
-              |        |          v                 |
-              |        |     +--------+             |
-              |        |     |Stg 4'  |             |
-              |        |     |RE-REVIS|             |
-              |        |     +---+----+             |
-              |        |          |                 |
-              |   [checkpoint]  [checkpoint]        |
-              |        |          |                 |
-              v        v          v                 |
-         +----+--------+----------+-----+           |
-         |     Stage 4.5                |           |
-         |   FINAL INTEGRITY            |           |
-         +----------+------------------+           |
+         +------------+----------+----------+----------+----------+
+         |            |          |          |          |          |
+         v            v          v          v          v          v
+    +--------+ +--------+ +--------+ +--------+ +--------+ +--------+
+    |Stage 0 | |Stage 1 | |Stage 1.5| |Stage 2 | |Stg 2.5 | |Stage 3 |
+    | INTAKE | |RESEARCH| |CLAIM    | | WRITE  | |INTEGRIT| | REVIEW |
+    +---+----+ +---+----+ +---+----+ +---+----+ +---+----+ +---+----+
+        |          |          |          |          |          |
+   [checkpoint]   |          |          |          |          |
+        |          |          |          |          |          |
+        v          v          v          v          v          v
+   +--------+ +--------+ +--------+ +--------+ +---+----+    |
+   |Stage 1 | |Stage 2 | |Stage 2 | |Stg 2.5 | |PASS?   |    |
+   |RESEARCH| | WRITE  | |INTEGRIT| |INTEGRIT| +---+----+    |
+   +---+----+ +---+----+ +---+----+ +---+----+     |         |
+                         +----+----+    |         |         |
+                         |         |    |         |         |
+                        Yes       No    |         |         |
+                         |     [Fix]    |         |         |
+                         |   [Re-verify]|         |         |
+                    [checkpoint]   |    |         |         |
+                         |         |    |         |         |
+                         v         |    |         |         |
+                    +--------+     |    |         |         |
+                    |Stage 3 | <---+    |         |         |
+                    | REVIEW |          |         |         |
+                    +---+----+          |         |         |
+                        |               |         |         |
+                   [DECISION]           |         |         |
+                        |               |         |         |
+              +---------+---------+     |         |         |
+              |         |         |     |         |         |
+            Accept    Minor     Major   |         |         |
+              |       Revision  Revision|         |         |
+              |         |         |     |         |         |
+              |    [checkpoint]  [checkpoint]      |         |
+              |         |         |     |         |         |
+              |         v         v     |         |         |
+              |    +--------+ +--------+|         |         |
+              |    |Stage 4 | |Stage 4 ||         |         |
+              |    | REVISE | | REVISE ||         |         |
+              |    +---+----+ +---+----+|         |         |
+              |        |          |     |         |         |
+              |   [checkpoint]   [checkpoint]      |         |
+              |        |          |     |         |         |
+              |        v          v     |         |         |
+              |    +--------+ +--------+           |         |
+              |    |Stg 3'  | |Stg 3'  |           |         |
+              |    |RE-REV. | |RE-REV. |           |         |
+              |    +---+----+ +---+----+           |         |
+              |        |          |                 |         |
+              |   [DECISION]  [DECISION]            |         |
+              |        |          |                 |         |
+              |     Accept      Major               |         |
+              |     /Minor        |                 |         |
+              |        |     [checkpoint]           |         |
+              |        |          |                 |         |
+              |        |          v                 |         |
+              |        |     +--------+             |         |
+              |        |     |Stg 4'  |             |         |
+              |        |     |RE-REVIS|             |         |
+              |        |     +---+----+             |         |
+              |        |          |                 |         |
+              |   [checkpoint]  [checkpoint]        |         |
+              |        |          |                 |         |
+              v        v          v                 |         |
+         +----+--------+----------+-----+           |         |
+         |     Stage 4.5                |           |         |
+         |   FINAL INTEGRITY            |           |         |
+         +----------+------------------+           |         |
+                    |                               |         |
+               [checkpoint]                        |         |
+                    |                               |         |
+                    v                               |         |
+               +--------+                          |         |
+               |Stage 5 |                          |         |
+               |FINALIZE|                          |         |
+               +---+----+                          |         |
+                   |                               |         |
+              [checkpoint]                        |         |
+                   |                               |         |
+                   v                               |         |
+              +--------+                          |         |
+              |Stage 6 |                          |         |
+              |PROCESS |                          |         |
+              |SUMMARY |                          |         |
+              +---+----+                          |         |
+                   |                               |         |
+              [checkpoint]                        |         |
+                   |                               |         |
+                   v                               |         |
+              +---------+                         |         |
+              |Stage 13 |<------------------------+         |
+              |ANTI-SLOP|                                  |
+              +---------+                                  |
+         +--------------------------------------------------+
+         |                       END                        |
+         +--------------------------------------------------+
                     |                               |
                [PASS? Zero issues]                  |
                     |                               |
@@ -138,12 +166,16 @@ This document defines all legal states, transition conditions, transition action
 
 | From | To | Precondition | Action |
 |------|----|-------------|--------|
-| INIT | Stage 1 | User confirms starting from Stage 1 | Detect mode preference, launch deep-research |
+| INIT | Stage 0 | User provides research frame/intake materials | Launch sart-research-graph intake |
+| Stage 0 | Stage 1 | Intake complete, user confirms research start | Launch deep-research |
+| Stage 1 | Stage 1.5 | Research findings and source library ready | Launch sart-research-graph claim extraction |
 | INIT | Stage 2 | User has research materials, confirms skipping Stage 1 | Detect materials, launch academic-paper |
 | INIT | Stage 2.5 | User has complete paper | Launch integrity_verification_agent |
 | INIT | Stage 3 | User has verified paper + integrity report | Confirm paper language/domain, launch reviewer |
 | INIT | Stage 4 | User has review comments | Confirm paper + review comments, launch revision |
 | INIT | Stage 5 | User has final draft for format conversion | Confirm format requirements, launch format-convert |
+| INIT | Stage 6 | User has final verified draft and process summary target | Launch process summary generator |
+| INIT | Stage 13 | User requests scientific anti-slop audit | Launch sart-research-graph anti-slop pass |
 | Stage 1 | **checkpoint** | Stage 1 completed | Wait for user confirmation |
 | checkpoint | Stage 2 | User confirms | handoff RQ Brief + Bibliography + Synthesis |
 | Stage 2 | **checkpoint** | Stage 2 completed, Paper Draft produced | Wait for user confirmation |
@@ -164,6 +196,7 @@ This document defines all legal states, transition conditions, transition action
 | Stage 4.5 | **checkpoint** | PASS (zero issues) | Wait for user confirmation |
 | Stage 4.5 | Stage 4.5 (retry) | FAIL | Fix issues, re-verify (max 3 rounds) |
 | checkpoint | Stage 5 | User confirms | Pass final accepted draft |
+| Stage 5 | Stage 13 | User requests anti-slop audit after finalization | Launch sart-research-graph anti-slop pass |
 
 ### Special Flow Transitions
 
@@ -173,6 +206,8 @@ This document defines all legal states, transition conditions, transition action
 | Stage 3 (Reject) | ABORT | User chooses to abandon | Save all produced materials, mark pipeline aborted |
 | Stage 3' (Major) | Stage 4' | User confirms | Last revision opportunity |
 | Stage 4' | Stage 4.5 | Revision complete | Go directly to final verification (no return to review) |
+| Stage 5 | Stage 13 | User requests anti-slop audit after finalization | Launch sart-research-graph anti-slop pass |
+| Stage 6 | Stage 13 | User requests scientific anti-slop audit | Launch sart-research-graph anti-slop pass |
 | Any stage | PAUSED | User says "pause" or "stop here" | Save pipeline state |
 | PAUSED | Previous stage | User returns to continue | Restore pipeline state, display Dashboard |
 
@@ -186,6 +221,8 @@ This document defines all legal states, transition conditions, transition action
 | Stage 3' | Stage 5 | **Cannot skip Stage 4.5 (final integrity check is mandatory)** |
 | Stage 4' | Stage 3' | Cannot return to RE-REVIEW (max 1 round of RE-REVISE) |
 | Stage 5 | Stage 3 | Cannot roll back (no review after FINALIZE) |
+| Stage 5 | Stage 6 | Allowed only after finalization and user confirmation |
+| Stage 6 | Stage 13 | Allowed when scientific anti-slop audit is requested |
 | completed | in_progress | Completed stages cannot restart |
 
 ---
@@ -198,6 +235,8 @@ This document defines all legal states, transition conditions, transition action
 | Methodology Blueprint | Stage 1 | Stage 2 (Phase 0) | Recommended |
 | Bibliography | Stage 1 | Stage 2 (Phase 1) | Recommended |
 | Synthesis Report | Stage 1 | Stage 2 (Phase 3) | Recommended |
+| Intake Materials | Stage 0 | Stage 1 | Recommended |
+| Claim Graph / Crosswalk | Stage 1.5 | Stage 2 | Recommended |
 | Paper Draft | Stage 2 | Stage 2.5 (input) | **Required** |
 | **Integrity Report (Pre)** | **Stage 2.5** | **Stage 3 (prerequisite)** | **Required** |
 | **Verified Paper Draft** | **Stage 2.5** | **Stage 3 (Phase 0)** | **Required** |
@@ -210,6 +249,8 @@ This document defines all legal states, transition conditions, transition action
 | **Re-Revised Draft** | **Stage 4'** | **Stage 4.5 (input)** | **Required (if executed)** |
 | **Integrity Report (Final)** | **Stage 4.5** | **Stage 5 (prerequisite)** | **Required** |
 | Final Paper | Stage 5 | END (delivery) | Required |
+| Process Record MD + PDF | Stage 6 | END (archive/report) | Required |
+| Scientific Anti-Slop Audit Report | Stage 13 | END (advisory) | Recommended |
 
 ---
 

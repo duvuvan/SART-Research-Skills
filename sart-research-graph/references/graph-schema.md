@@ -1,129 +1,122 @@
-# Graph Schema — sart-research-graph-v1
+# Research Graph Schema
 
-## Top-Level Structure
+## Graph JSON Shape
 
 ```json
 {
   "schema": "sart-research-graph-v1",
-  "project": "project-name",
-  "created": "ISO8601 date",
-  "nodes": [],
-  "edges": []
+  "nodes": [
+    {
+      "id": "C-001",
+      "type": "Claim",
+      "label": "Short readable label",
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-001_supports_C-001",
+      "source": "E-001",
+      "target": "C-001",
+      "type": "supports",
+      "data": {}
+    }
+  ]
 }
 ```
-
----
 
 ## Node Types
 
-### Paper
-```json
-{
-  "id": "paper-Author2023",
-  "type": "Paper",
-  "citekey": "Author2023",
-  "title": "Full paper title",
-  "authors": ["Author, A.", "Coauthor, B."],
-  "year": 2023,
-  "journal": "Journal Name",
-  "doi": "10.xxxx/xxxxx",
-  "tier": 1
-}
-```
-
-### Claim
-```json
-{
-  "id": "C-B-001",
-  "type": "Claim",
-  "claim_type": "background",
-  "text": "Full claim text as it appears or is paraphrased from the manuscript.",
-  "confidence": "medium",
-  "status": "supported",
-  "section": "discussion",
-  "caveat": null
-}
-```
-
-### Evidence
-```json
-{
-  "id": "ev-Author2023-p4t2",
-  "type": "Evidence",
-  "source_paper": "paper-Author2023",
-  "location": "p. 4, Table 2",
-  "summary": "Brief description of what the source says at this location."
-}
-```
-
-### Standard
-```json
-{
-  "id": "std-ISO-XXXXX",
-  "type": "Standard",
-  "identifier": "ISO XXXXX:YYYY",
-  "title": "Full standard title",
-  "issuer": "ISO",
-  "year": 2023
-}
-```
-
-### Method
-```json
-{
-  "id": "method-name",
-  "type": "Method",
-  "name": "Method name or identifier",
-  "scope": "Brief description of scope",
-  "standard_ref": "std-ISO-XXXXX"
-}
-```
-
-### ManuscriptSection
-```json
-{
-  "id": "section-discussion",
-  "type": "ManuscriptSection",
-  "name": "Discussion",
-  "argument_role": "Interpret results in context of literature"
-}
-```
-
----
+| Node type | Purpose |
+|---|---|
+| ResearchQuestion | Primary question or subquestion |
+| Paper | Published article, standard, regulation, review, book chapter |
+| Claim | Manuscript or review claim |
+| Evidence | Specific source location or internal data observation |
+| CounterEvidence | Evidence that contradicts or limits a claim |
+| Method | Analytical method, statistical method, protocol |
+| Dataset | Internal dataset or derived analysis output |
+| Standard | ISO, AOAC, Eurachem, regulatory, or guidance document |
+| ManuscriptSection | Introduction, Related Work, Methods, Results, Discussion |
+| Limitation | Known boundary or uncertainty |
+| Recommendation | Actionable or future-work statement |
 
 ## Edge Types
 
-| Type | From | To | Meaning |
-|------|------|-----|---------|
-| `supports` | Evidence | Claim | Evidence confirms the claim |
-| `contradicts` | Evidence | Claim | Evidence contradicts the claim |
-| `qualifies` | Limitation | Claim | Limits the scope of the claim |
-| `derived_from` | Claim | Evidence | Claim is drawn from this evidence |
-| `belongs_to_section` | Claim | ManuscriptSection | Claim belongs to this section |
-| `uses_method` | Result Claim | Method | Result was produced using this method |
-| `requires_caution` | Claim | Limitation | Claim requires this caveat |
-| `cites` | Paper | Paper | Citation relationship (from enrichment) |
+| Edge type | Source -> Target | Meaning |
+|---|---|---|
+| cites | Paper -> Paper | Bibliographic citation |
+| supports | Evidence/Paper/Dataset -> Claim | Supports claim |
+| contradicts | Evidence/Paper/Dataset -> Claim | Contradicts claim |
+| qualifies | Evidence/Limitation -> Claim | Narrows or caveats claim |
+| motivates | Paper/Claim -> ResearchQuestion | Motivates study question |
+| uses_method | Claim/Dataset -> Method | Depends on method |
+| derived_from | Evidence -> Paper/Dataset | Evidence came from source |
+| belongs_to_section | Claim -> ManuscriptSection | Claim used in section |
+| requires_caution | Limitation -> Claim | Claim must be weakened |
 
-### Edge with provenance
-```json
-{
-  "source": "ev-Author2023-p4t2",
-  "target": "C-B-001",
-  "type": "supports",
-  "strength": "cautious",
-  "location": "p. 4, Table 2",
-  "note": "Context differs from study matrix — applies cautiously"
-}
+## Required Provenance
+
+Every support, contradicts, qualifies, or derived_from edge must preserve enough data to audit:
+
+- source title or local file.
+- location.
+- evidence text or paraphrase.
+- caveat.
+- crosswalk file.
+
+## Minimal Viable Graph
+
+For a first pass, build only:
+
+- Paper nodes.
+- Claim nodes.
+- Evidence nodes.
+- ManuscriptSection nodes.
+- supports/qualifies/contradicts/derived_from/belongs_to_section edges.
+
+## Bibliography Ingestion
+
+BibTeX and CSL JSON ingestion create `Paper` nodes before or after crosswalk graph generation.
+
+Recommended `Paper.data` fields:
+
+- `citekey`
+- `entry_type`
+- `title`
+- `authors`
+- `year`
+- `journal`
+- `doi`
+- `url`
+- `abstract`
+- `source_file`
+- `source_format`
+- `openalex_id`
+- `semantic_scholar_paper_id`
+- `cited_by_count_openalex`
+- `cited_by_count_semantic_scholar`
+- `reference_count_semantic_scholar`
+- `concepts`
+
+When a crosswalk citation key matches a bibliography citekey, both scripts use the same Paper node ID pattern:
+
+```text
+P-<citekey>
 ```
 
----
+This allows evidence edges from crosswalks to attach to enriched paper metadata.
 
-## Provenance Validation Rules
+## Scholarly Metadata Enrichment
 
-`validate_graph_provenance.py` checks:
+OpenAlex and Semantic Scholar enrichment may add:
 
-1. Every `supports` / `contradicts` / `derived_from` edge has a `location` field
-2. No `Claim` node with `status: unsupported` and `claim_type` other than `limitation`
-3. Every `mechanism` claim has at least one `requires_caution` edge
-4. Every `Evidence` node references a `Paper` node that exists in the graph
-5. No orphan nodes (nodes with no connected edges)
+- bibliographic metadata normalization.
+- citation counts.
+- reference counts.
+- external IDs.
+- abstracts when available.
+- OpenAlex concepts.
+- optional citation/reference stub nodes.
+
+Treat enrichment as context, not evidence. A `Paper` node being highly cited does not support a manuscript claim unless a specific evidence location is recorded in a crosswalk.

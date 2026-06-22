@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sart.local/schemas/pipeline-state.schema.json",
+  "type": "object",
+  "required": ["schema", "current_stage", "history"],
+  "properties": {
+    "schema": {"const": "sart-pipeline-state-v1"},
+    "current_stage": {"enum": ["intake", "research", "claim_audit", "crosswalk", "graph", "writing", "review", "revision", "final_integrity", "visual_communication", "complete"]},
+    "history": {"type": "array", "items": {"type": "object"}},
+    "last_evaluation": {"type": "object"}
+  }
+}

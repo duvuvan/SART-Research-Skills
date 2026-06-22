@@ -2,61 +2,40 @@
 
 ## Claim Types
 
-| Type | ID prefix | Meaning | Caveat required? |
-|------|-----------|---------|-----------------|
-| `background` | C-B-xxx | Field context, prior findings, established knowledge | No (verify currency) |
-| `method` | C-M-xxx | Analytical method, protocol, standard, procedure | If evidence level C–E |
-| `result` | C-R-xxx | Current study observation from internal data | Uncertainty range recommended |
-| `mechanism` | C-X-xxx | Explanatory claim (why something may occur) | **REQUIRED** unless directly tested |
-| `limitation` | C-L-xxx | Boundary conditions, uncertainty, missing data | — |
-| `recommendation` | C-RC-xxx | Proposed practice or future work | Conditional caveat |
-| `counterclaim` | C-CC-xxx | Contradictory or alternative evidence | — |
-| `definition` | C-D-xxx | Term, metric, or standard definition | — |
+| Type | Use | Evidence expectation |
+|---|---|---|
+| background | Field context, problem importance, prior findings | Review or primary article with source location |
+| method | Analytical method, protocol, standard, procedure | Standard, protocol, method paper, or local method file |
+| result | What the current study observed | Internal data, analysis output, code, table, or figure |
+| mechanism | Why an observation may have occurred | Primary mechanistic evidence or cautious literature support |
+| limitation | Boundary, uncertainty, missing data, design constraint | Internal project facts or explicit source limitation |
+| recommendation | Proposed practice, future work, or operational change | Supported by result plus caveat or standard guidance |
+| counterclaim | Contradictory evidence or alternative interpretation | Primary article or internal data |
+| definition | Term, metric, standard definition, threshold | Standard, regulation, or authoritative source |
 
----
+## Claim Status
 
-## Evidence Status
-
-| Status | Meaning | Action |
-|--------|---------|--------|
-| `supported` | Source confirms directly with location | ✅ Use in manuscript |
-| `cautiously supported` | Source confirms indirectly or in a different context | ⚠️ Add caveat in prose |
-| `unsupported` | No matching source found | ❌ Remove or weaken |
-| `contradictory` | Source contradicts the claim | ❌ Represent both sides or remove |
-| `needs evidence` | Important claim, no source yet | 🔍 Find source before proceeding |
-
----
+| Status | Meaning | Writing rule |
+|---|---|---|
+| supported | Directly supported by source or internal data | Can be written directly |
+| cautiously_supported | Indirectly supported or context-dependent | Use cautious wording |
+| contradicted | Conflicting evidence exists | Mention conflict or avoid strong claim |
+| needs_evidence | Plausible but not yet verified | Do not use in manuscript prose |
+| unsupported | No adequate source found | Remove or convert to research question |
 
 ## Confidence Labels
 
-| Label | Meaning |
-|-------|---------|
-| `high` | Multiple Tier-1 sources agree; location verified |
-| `medium` | Single Tier-1 source or multiple Tier-2 |
-| `low` | Tier-3 source or logical inference |
-| `speculative` | No direct evidence; logical reasoning only |
+Use qualitative confidence unless a project defines scoring:
 
----
+- high: multiple direct sources or direct internal result.
+- moderate: one direct source or several indirect sources.
+- low: plausible but indirect; requires caveat.
+- unresolved: conflicting or incomplete evidence.
 
-## Claim ID Format
+## Extraction Rules
 
-```
-C-{TYPE_PREFIX}-{PROJECT_CODE}-{SEQ}
-
-Examples:
-C-B-001    ← background claim #001
-C-M-005    ← method claim #005
-C-R-012    ← result claim from internal data
-C-X-003    ← mechanism claim (MUST have caveat)
-```
-
----
-
-## Study-Result vs Literature Claims
-
-| Type | Source | Verification |
-|------|--------|-------------|
-| **Study-result** | Internal data/code | Reproducibility from raw data |
-| **Literature** | External source (journal, standard, dataset) | Source location: page/table/figure |
-
-These two types must **not be mixed** in the same crosswalk row.
+1. Extract only claims that affect interpretation, novelty, methods, or reviewer risk.
+2. Do not split a sentence into many trivial claims unless each part needs separate support.
+3. Keep study-result claims separate from literature claims.
+4. Convert causal language into mechanistic claims and require stronger evidence.
+5. Mark recommendations as recommendations, not findings.

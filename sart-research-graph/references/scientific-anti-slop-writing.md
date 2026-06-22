@@ -1,104 +1,314 @@
-# Scientific Anti-Slop Writing Pass
+# SART Scientific Anti-Slop Writing Pass
 
-Apply after a draft has been produced from a verified argument graph. The goal is to remove AI-like prose patterns while **preserving** scientific precision, uncertainty language, and claim-evidence alignment.
+## Purpose
 
-> ⚠️ **Mandatory procedure:** Produce a SEPARATE revised draft. Do not overwrite the original. Wait for explicit user approval before applying changes.
+Use this pass after evidence verification and drafting. It removes AI-like prose patterns while preserving scientific precision, source caveats, citations, and claim-evidence alignment.
 
----
+This pass is adapted for academic and applied scientific writing. It learns from the public `hardikpandya/stop-slop` skill concept, but it is not a copy of that skill. The SART version is more conservative because manuscript prose must preserve technical nuance.
 
-## Patterns to Remove
+## When To Use
 
-### 1. AI filler phrases
+Use after:
 
-| Remove | Replace with |
-|--------|-------------|
-| "It is worth noting that" | — (state directly) |
-| "Importantly," | — (remove) |
-| "Furthermore," / "Moreover," | — or restructure |
-| "It is evident that" | state the evidence directly |
-| "This highlights the importance of" | state the specific implication |
-| "Shed light on" | clarify, show, reveal |
-| "Robust" (used vaguely) | specify the actual quality metric |
-| "State-of-the-art" | name the specific method or instrument |
-| "Significantly" (without a value) | provide the actual value or statistic |
-| "Groundbreaking" / "Transformative" | describe the specific impact |
+1. Claims are mapped in `citation_crosswalk_*.md`.
+2. The research graph has been built or reviewed.
+3. A manuscript section draft exists.
 
-### 2. Vague declaratives
+Do not use before evidence verification. Style cleanup must not hide unsupported claims.
 
-❌ "X is important for Y."
-✅ "X reduced measurement uncertainty by 15% in this context (Author 2023, p. 8)."
+## Core Rule
 
-### 3. Formulaic contrasts (overused "While A, B" structure)
+Improve directness without weakening scientific auditability.
 
-❌ Repeated use of "While Method A offers X, Method B provides Y."
-✅ Report specific performance data for each, then state the contrast with a concrete metric.
+Never overwrite the original manuscript section during this pass. Produce a revised draft as a separate file or separate response block, plus a Markdown comparison file that explains exactly what changed and why. The user decides whether to approve, reject, or partially apply the revision.
 
-### 4. Empty intensifiers
+Never remove:
 
-| Remove | Replace with |
-|--------|-------------|
-| "highly significant" | p < 0.001; or state the effect size |
-| "very accurate" | bias < X% (per the accepted criterion) |
-| "excellent agreement" | state the numerical agreement metric |
-| "wide range" | specify the actual range |
+- citations.
+- required caveats.
+- uncertainty language supported by evidence limitations.
+- technical terms.
+- method details.
+- standards references.
+- statistical qualifiers that change meaning.
 
-### 5. Throat-clearing openers
+## Remove Or Rewrite
 
-❌ "In recent years, [topic] has attracted increasing attention..."
-✅ "[Topic] affects [outcome] by [mechanism] (Author 2023)."
+### Throat-Clearing
 
----
+Remove openings that announce rather than state:
 
-## What to Preserve
+- "It is worth noting that..."
+- "It should be noted that..."
+- "This section discusses..."
+- "In this section, we..."
+- "The important point is..."
+- "This is important because..."
 
-| Preserve | Reason |
-|---------|--------|
-| All citations and source locations | Provenance integrity |
-| Caveats and uncertainty language | Scientific accuracy |
-| Technical terminology | Domain precision |
-| Uncertainty intervals (±, confidence levels) | Metrological correctness |
-| Method limits (detection limits, applicable ranges) | Analytical specificity |
-| Conditional language for mechanistic claims | Caveat compliance |
-| Calibrated hedges ("may contribute", "suggests") | Epistemic honesty |
+Better:
 
----
-
-## Required Output Format
-
-```markdown
-## ANTI-SLOP AUDIT — [Section name]
-
-### Issues identified:
-| # | Location | Pattern | Severity |
-|---|---------|---------|---------|
-| 1 | Para 2, line 3 | Vague declarative: "X is important" | Medium |
-| 2 | Para 4 | Filler: "It is worth noting" | Low |
-
-### Proposed revised draft:
-[Full revised section]
-
-### Change log:
-| # | Before | After | Reason |
-|---|--------|-------|--------|
-| 1 | "X is important for Y" | "X reduced bias by 12% (Author 2023, p. 5)" | Replaced vague with specific |
-
-### Provenance check:
-- [ ] All claims retain citations after revision
-- [ ] No new claims introduced
-- [ ] Caveats preserved
-- [ ] Claim strength unchanged
-
----
-⚠️ This is a SEPARATE draft. Do NOT apply to the source manuscript without explicit user approval.
+```text
+The observed dispersion was higher for Pb than for Cd.
 ```
 
----
+### Meta-Commentary
 
-## Crosswalk Safety Check After Revision
+Avoid explaining the manuscript's movement unless the journal style requires signposting:
 
-If prose revision changes claim strength (e.g., "may" → "does"), re-check the crosswalk:
+- "The following section will..."
+- "As discussed above..."
+- "As we will see..."
+- "This paper aims to explore..." when the aim is already stated.
 
-1. Compare claim strength before and after
-2. Verify the evidence status still matches
-3. If strengthened: upgrade the evidence status or weaken the language
-4. If weakened: check consistency across the rest of the manuscript
+Use precise transitions:
+
+```text
+These results motivate a closer examination of method-specific metadata.
+```
+
+### Vague Declaratives
+
+Replace broad claims with specific implications:
+
+Avoid:
+
+```text
+The implications are significant.
+```
+
+Better:
+
+```text
+The result indicates that assigned-value uncertainty should be reported alongside z-scores when participant dispersion is high.
+```
+
+### Formulaic Contrasts
+
+Avoid repeated "not X but Y" structures when a direct statement works.
+
+Avoid:
+
+```text
+The issue is not the z-score itself, but the interpretation of z-score distributions without metadata.
+```
+
+Better:
+
+```text
+Interpreting z-score distributions requires method and metadata context.
+```
+
+### False Agency
+
+Do not let inanimate objects perform human actions when the actor matters.
+
+Use carefully:
+
+- "The data suggest..." is acceptable when it means "the observed pattern supports..."
+- "The data prove..." is not acceptable unless the study design supports proof-level language.
+
+Prefer:
+
+```text
+The observed pattern is consistent with matrix-related variability.
+```
+
+### Empty Intensifiers
+
+Remove words that add emphasis without information:
+
+- very
+- really
+- clearly when not demonstrated
+- simply
+- obviously
+- importantly when the importance is not specified
+- significantly when not statistical
+
+Keep modifiers that carry technical meaning:
+
+- statistically significant.
+- analytically relevant.
+- operationally defined.
+- substantially higher when backed by quantified results.
+
+### Over-Polished AI Rhythm
+
+Watch for:
+
+- every paragraph ending with a punchline.
+- repeated three-part lists.
+- repeated sentence lengths.
+- dramatic fragments.
+- generic high-level closing sentences.
+
+Fix by adding evidence, narrowing the claim, or ending with a concrete implication.
+
+## Academic Exceptions
+
+Do not apply general prose rules mechanically.
+
+### Passive Voice
+
+Passive voice is acceptable when:
+
+- the actor is irrelevant or unknown.
+- methods convention favors the procedure over the operator.
+- the sentence reports a standardized procedure.
+
+Acceptable:
+
+```text
+Samples were digested using nitric acid before ICP-MS analysis.
+```
+
+Prefer active voice when the actor matters:
+
+```text
+The coordinating laboratory assigned target values using robust consensus statistics.
+```
+
+### Hedges And Caveats
+
+Keep cautious language when evidence is indirect:
+
+- may reflect
+- could arise from
+- is consistent with
+- is compatible with
+- suggests
+- supports follow-up investigation
+
+Do not rewrite cautious claims into certainty.
+
+### Technical Lists
+
+Three-item lists are acceptable when they are technical categories, standards, analytes, or workflow steps.
+
+Do not shorten lists if doing so removes required scope.
+
+## SART Anti-Slop Checklist
+
+Before finalizing a section, check:
+
+1. Are any sentences announcing importance instead of naming the specific implication?
+2. Are any paragraphs performing a generic AI-style setup before making the point?
+3. Are any causal claims stronger than the crosswalk allows?
+4. Did style editing remove uncertainty, caveats, or source limits?
+5. Are technical modifiers retained only when they carry meaning?
+6. Are method descriptions conventional and clear?
+7. Does each paragraph still map to the research graph or crosswalk?
+8. Does the section sound like scientific prose rather than promotional commentary?
+
+## Output Contract
+
+When running this pass, return:
+
+1. Original source path or section name.
+2. Revised draft path or clearly separated revised draft block.
+3. Comparison/audit Markdown path or clearly separated comparison table.
+4. A short list of removed AI-like patterns.
+5. A list of caveats, citations, uncertainty language, and technical qualifiers deliberately preserved.
+6. Any claims that still sound unsupported or overconfident.
+7. A clear note that the original was not replaced and user approval is required before applying changes.
+
+## File Outputs
+
+When working with local files, write outputs next to the source or in a `drafts/` or `revision_notes/` folder.
+
+Recommended naming:
+
+```text
+<section_slug>_anti_slop_draft.md
+<section_slug>_anti_slop_comparison.md
+```
+
+For example:
+
+```text
+discussion_anti_slop_draft.md
+discussion_anti_slop_comparison.md
+```
+
+Do not replace:
+
+```text
+discussion.md
+main.tex
+manuscript.docx
+```
+
+unless the user explicitly approves applying the revision.
+
+## Comparison Markdown Format
+
+Use this structure:
+
+```markdown
+# Scientific Anti-Slop Comparison - <Section>
+
+Purpose: compare the original section against the anti-slop draft. The original file was not modified.
+
+## Summary
+
+- Original source: `<path or section>`
+- Draft output: `<path>`
+- Approval status: pending user review
+
+## Sentence-Level Changes
+
+| ID | Original text | Revised text | Change type | Rationale | Evidence/caveat safety |
+|---|---|---|---|---|---|
+| S1 | ... | ... | remove filler / clarify implication / preserve caveat | ... | Citation retained; caveat retained |
+
+## Word/Phrase-Level Changes
+
+| Original phrase | Replacement | Reason |
+|---|---|---|
+| It is worth noting that | Removed | Throat-clearing; sentence can state the finding directly |
+
+## Preserved Scientific Constraints
+
+- Citations preserved:
+- Caveats preserved:
+- Uncertainty language preserved:
+- Technical terms preserved:
+
+## Items Requiring User Approval
+
+- ...
+
+## Do Not Apply Automatically
+
+The revised draft is a proposal. Apply only after user review and approval.
+```
+
+## Change Types
+
+Use consistent labels:
+
+- remove filler.
+- remove meta-commentary.
+- clarify implication.
+- reduce overstatement.
+- preserve caveat.
+- preserve technical term.
+- improve flow.
+- split sentence.
+- merge sentence.
+- no change.
+
+## Approval Rule
+
+End every local-file anti-slop pass with:
+
+```text
+Original file unchanged. Draft and comparison are ready for user review. Apply changes only after explicit approval.
+```
+
+## Prompt Template
+
+```text
+Use the SART Scientific Anti-Slop Writing Pass on this section. Remove AI-like filler, formulaic contrasts, vague declaratives, empty intensifiers, and unnecessary meta-commentary. Preserve citations, technical terms, cautious language, standards references, and claim-evidence alignment. Do not introduce new claims.
+Produce a separate revised draft and a Markdown comparison table. Do not replace the original text unless I explicitly approve.
+```

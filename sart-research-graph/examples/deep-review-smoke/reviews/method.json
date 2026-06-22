@@ -1,0 +1,5 @@
+{
+  "reviewer": "method",
+  "scores": {"evidence_integrity": 55, "methodological_rigor": 62},
+  "issues": [{"issue_id": "I2", "severity": "P1", "section": "Methods", "finding": "Screening was single-reviewer", "evidence": "Protocol selection process", "recommended_action": "Disclose and justify", "confidence": 0.85}]
+}

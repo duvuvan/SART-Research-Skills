@@ -1,175 +1,149 @@
 #!/usr/bin/env python3
-"""
-ingest_bibtex.py — SART BibTeX Ingester
+"""Ingest BibTeX into SART research graph Paper nodes."""
 
-Convert a .bib file into Paper nodes in a SART graph JSON file.
-
-Usage:
-    python ingest_bibtex.py --bib sources/bib/references.bib \
-                            --out graph/bibliography_graph.json
-
-    # Merge into existing graph:
-    python ingest_bibtex.py --bib sources/bib/references.bib \
-                            --merge-graph graph/research_graph.json \
-                            --out graph/research_graph.json
-
-Requirements: Python standard library only.
-"""
+from __future__ import annotations
 
 import argparse
 import json
 import re
-import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
-SCHEMA_VERSION = "sart-research-graph-v1"
-
-FIELD_MAP = {
-    "title": "title",
-    "author": "authors_raw",
-    "year": "year",
-    "journal": "journal",
-    "booktitle": "booktitle",
-    "doi": "doi",
-    "url": "url",
-    "abstract": "abstract",
-    "volume": "volume",
-    "number": "number",
-    "pages": "pages",
-    "publisher": "publisher",
-    "address": "address",
-    "issn": "issn",
-    "isbn": "isbn",
-    "note": "note",
-}
+from graph_utils import add_node, graph_indexes, load_graph, paper_id, write_graph
 
 
-def parse_bibtex(text: str) -> list[dict]:
-    """Minimal BibTeX parser — handles common Zotero/Better BibTeX exports."""
-    entries = []
-    # Split on @type{ or @type(
-    for match in re.finditer(
-        r"@(\w+)\s*\{\s*([^,\s]+)\s*,\s*(.*?)\n\s*\}",
-        text, re.DOTALL
-    ):
-        entry_type = match.group(1).lower()
-        citekey = match.group(2).strip()
-        body = match.group(3)
+FIELD_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(.+?)\s*,?\s*$", re.DOTALL)
 
-        fields: dict[str, str] = {}
-        for fm in re.finditer(
-            r"(\w+)\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}",
-            body
-        ):
-            key = fm.group(1).lower()
-            val = fm.group(2).strip()
-            # Remove inner braces
-            val = re.sub(r"\{([^{}]*)\}", r"\1", val)
-            fields[key] = val
 
-        entry = {"entry_type": entry_type, "citekey": citekey}
-        for bib_key, mapped_key in FIELD_MAP.items():
-            if bib_key in fields:
-                entry[mapped_key] = fields[bib_key]
-        entries.append(entry)
+def strip_wrappers(value: str) -> str:
+    value = value.strip().rstrip(",").strip()
+    if len(value) >= 2 and ((value[0] == "{" and value[-1] == "}") or (value[0] == '"' and value[-1] == '"')):
+        value = value[1:-1]
+    value = value.replace("\n", " ")
+    value = re.sub(r"\s+", " ", value)
+    return value.strip()
+
+
+def split_entries(text: str) -> list[tuple[str, str, str]]:
+    entries: list[tuple[str, str, str]] = []
+    i = 0
+    while True:
+        at = text.find("@", i)
+        if at == -1:
+            break
+        match = re.match(r"@([A-Za-z]+)\s*[{(]\s*", text[at:])
+        if not match:
+            i = at + 1
+            continue
+        entry_type = match.group(1)
+        start = at + match.end()
+        comma = text.find(",", start)
+        if comma == -1:
+            break
+        key = text[start:comma].strip()
+        depth = 1
+        quote = False
+        j = comma + 1
+        closing = "}" if text[at + match.end() - 1] != "(" else ")"
+        while j < len(text):
+            char = text[j]
+            if char == '"' and text[j - 1] != "\\":
+                quote = not quote
+            elif not quote:
+                if char in "{(":
+                    depth += 1
+                elif char in "})":
+                    depth -= 1
+                    if depth == 0 and char == closing:
+                        break
+            j += 1
+        body = text[comma + 1 : j].strip()
+        entries.append((entry_type, key, body))
+        i = j + 1
     return entries
 
 
-def bibtex_to_nodes(entries: list[dict]) -> list[dict]:
-    nodes = []
-    for e in entries:
-        authors_raw = e.pop("authors_raw", "")
-        authors = [a.strip() for a in re.split(r"\s+and\s+", authors_raw)] if authors_raw else []
-        year = e.get("year")
-        try:
-            year = int(year)
-        except (TypeError, ValueError):
-            year = None
+def parse_fields(body: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    current = ""
+    depth = 0
+    quote = False
+    chunks: list[str] = []
+    for char in body:
+        if char == '"' and (not current or current[-1] != "\\"):
+            quote = not quote
+        elif not quote:
+            if char in "{(":
+                depth += 1
+            elif char in "})" and depth > 0:
+                depth -= 1
+            elif char == "," and depth == 0:
+                chunks.append(current)
+                current = ""
+                continue
+        current += char
+    if current.strip():
+        chunks.append(current)
 
-        node = {
-            "id": f"paper-{e['citekey']}",
-            "type": "Paper",
-            "citekey": e["citekey"],
-            "entry_type": e.get("entry_type", "article"),
-            "title": e.get("title", ""),
-            "authors": authors,
-            "year": year,
-            "journal": e.get("journal") or e.get("booktitle"),
-            "doi": e.get("doi"),
-            "url": e.get("url"),
-            "abstract": e.get("abstract"),
-            "volume": e.get("volume"),
-            "pages": e.get("pages"),
+    for chunk in chunks:
+        match = FIELD_RE.match(chunk)
+        if match:
+            fields[match.group(1).lower()] = strip_wrappers(match.group(2))
+    return fields
+
+
+def authors_to_list(author_field: str) -> list[str]:
+    if not author_field:
+        return []
+    return [re.sub(r"\s+", " ", author).strip() for author in re.split(r"\s+and\s+", author_field) if author.strip()]
+
+
+def ingest_bibtex(bib_path: Path, graph: dict) -> dict:
+    nodes, edges = graph_indexes(graph)
+    text = bib_path.read_text(encoding="utf-8-sig")
+    manifest: list[dict] = []
+
+    for entry_type, citekey, body in split_entries(text):
+        fields = parse_fields(body)
+        title = fields.get("title", citekey)
+        doi = fields.get("doi", "")
+        node_id = paper_id(citekey=citekey, doi=doi, title=title)
+        data = {
+            "citekey": citekey,
+            "entry_type": entry_type.lower(),
+            "title": title,
+            "authors": authors_to_list(fields.get("author", "")),
+            "year": fields.get("year", fields.get("date", ""))[:4],
+            "journal": fields.get("journal", fields.get("journaltitle", "")),
+            "doi": doi,
+            "url": fields.get("url", ""),
+            "abstract": fields.get("abstract", ""),
+            "source_file": str(bib_path),
+            "source_format": "bibtex",
         }
-        # Remove None values for cleaner JSON
-        nodes.append({k: v for k, v in node.items() if v is not None})
-    return nodes
+        add_node(nodes, node_id, "Paper", title or citekey, data)
+        manifest.append({"id": node_id, "citekey": citekey, "title": title, "doi": doi})
+
+    return {"nodes": nodes, "edges": edges, "manifest": manifest}
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Ingest BibTeX into SART graph JSON.")
-    parser.add_argument("--bib", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--merge-graph", type=Path, default=None,
-                        help="Existing graph JSON to merge Paper nodes into.")
-    parser.add_argument("--manifest", type=Path, default=None,
-                        help="Optional: write a manifest JSON listing ingested citekeys.")
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bib", required=True, help="Input .bib file")
+    parser.add_argument("--out", required=True, help="Output graph JSON")
+    parser.add_argument("--merge-graph", help="Existing graph JSON to merge into")
+    parser.add_argument("--manifest", help="Optional bibliography manifest JSON")
     args = parser.parse_args()
 
-    if not args.bib.exists():
-        print(f"[ERROR] .bib file not found: {args.bib}", file=sys.stderr)
-        sys.exit(1)
-
-    text = args.bib.read_text(encoding="utf-8", errors="replace")
-    entries = parse_bibtex(text)
-    new_nodes = bibtex_to_nodes(entries)
-    print(f"Parsed {len(new_nodes)} entries from {args.bib.name}")
-
-    # Load or init graph
-    if args.merge_graph and args.merge_graph.exists():
-        graph = json.loads(args.merge_graph.read_text(encoding="utf-8"))
-    else:
-        graph = {
-            "schema": SCHEMA_VERSION,
-            "project": args.out.parent.parent.name,
-            "created": datetime.now(timezone.utc).isoformat(),
-            "nodes": [],
-            "edges": [],
-        }
-
-    # Merge: skip duplicates by node ID
-    existing_ids = {n["id"] for n in graph["nodes"]}
-    added = 0
-    for node in new_nodes:
-        if node["id"] not in existing_ids:
-            graph["nodes"].append(node)
-            existing_ids.add(node["id"])
-            added += 1
-        else:
-            # Update fields without overwriting existing data
-            for n in graph["nodes"]:
-                if n["id"] == node["id"]:
-                    for k, v in node.items():
-                        if k not in n:
-                            n[k] = v
-
-    print(f"Added {added} new Paper nodes ({len(new_nodes) - added} already present)")
-
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(graph, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"✅  Graph written to: {args.out}")
-
+    graph = load_graph(args.merge_graph)
+    result = ingest_bibtex(Path(args.bib), graph)
+    write_graph(result["nodes"], result["edges"], args.out)
     if args.manifest:
-        manifest = {
-            "source": str(args.bib),
-            "created": datetime.now(timezone.utc).isoformat(),
-            "entries": [{"citekey": n["citekey"], "title": n.get("title", "")} for n in new_nodes],
-        }
-        args.manifest.parent.mkdir(parents=True, exist_ok=True)
-        args.manifest.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"   Manifest: {args.manifest}")
+        manifest_path = Path(args.manifest)
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(json.dumps(result["manifest"], ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {args.out} with {len(result['nodes'])} nodes and {len(result['edges'])} edges")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
