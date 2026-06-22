@@ -64,7 +64,7 @@ sart-research-suite             Router/orchestrator
 
 ## SART Full Pipeline
 
-> Note: `academic-pipeline` orchestrates 10 primary stages. `sart-research-graph` adds evidence-layer touchpoints at Stage 0, Stage 1.5, and Stage 13 to strengthen intake, claim verification, and anti-slop auditing.
+> Note: `academic-pipeline` orchestrates the complete 13-stage sequence including `sart-research-graph` touchpoints at Stage 0, Stage 1.5, and Stage 13 to strengthen intake, claim verification, and anti-slop auditing.
 
 ```
 [Stage 0]   sart-research-graph  ── Intake, evidence framing, scope definition
@@ -80,6 +80,10 @@ sart-research-suite             Router/orchestrator
 [Stage 3]   academic-paper-reviewer ── 5-panel peer review
                 ↓
 [Stage 4]   academic-paper       ── Revision
+                ↓
+[Stage 3']  academic-paper-reviewer ── Verification review report: revision response checklist
+                ↓
+[Stage 4']  academic-paper       ── Second revised draft (if needed)
                 ↓
 [Stage 4.5] academic-pipeline    ── Final integrity check
                 ↓

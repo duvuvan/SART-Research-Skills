@@ -4,7 +4,7 @@ description: "Orchestrator for the full academic research pipeline: research to 
 metadata:
   version: "3.12.0"
   last_updated: "2026-06-18"
-  depends_on: "deep-research, academic-paper, academic-paper-reviewer, sart-research-graph"
+  depends_on: "deep-research, academic-paper, academic-paper-reviewer, sart-research-graph (optional)"
   status: active
   data_access_level: verified_only
   task_type: open-ended
@@ -282,7 +282,10 @@ After user confirmation:
 
 1. Pass the previous stage's deliverables as input to the next stage
 2. Trigger handoff protocol (defined in each skill's SKILL.md):
-   - Stage 1  --> 2: deep-research handoff (RQ Brief + Bibliography + Synthesis)
+   - Stage 0  --> 1: Pass intake materials (scope, frame, requirements) to deep-research
+   - Stage 1  --> 1.5: Pass RQ Brief + Bibliography + Synthesis to sart-research-graph
+   - Stage 1.5 --> 2: Pass Claim Graph + Citation Crosswalks to academic-paper
+   - Stage 1  --> 2: deep-research handoff (RQ Brief + Bibliography + Synthesis) [if 1.5 is skipped]
    - Stage 2  --> 2.5: Pass complete paper to integrity_verification_agent
    - Stage 2.5 --> 3: Pass verified paper to reviewer
    - Stage 3  --> 4: Pass Revision Roadmap to academic-paper revision mode
@@ -290,6 +293,7 @@ After user confirmation:
    - Stage 3' --> 4': Pass new Revision Roadmap + R&R Traceability Matrix (Schema 11) to academic-paper revision mode
    - Stage 4/4' --> 4.5: Pass revision-completed paper to integrity_verification_agent (final verification)
    - Stage 4.5 --> 5: Pass verified final draft to format-convert mode
+   - Stage 5 / 6 --> 13: Pass formatted paper / final outputs to sart-research-graph for anti-slop audit
 3. Begin next stage
 ```
 

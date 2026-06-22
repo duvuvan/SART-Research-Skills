@@ -154,10 +154,10 @@ In Mode B, **single-phase agents (Bucket A per `docs/design/2026-05-18-ars-v3.9.
 
 Multi-phase agents (Bucket B: `argument_builder` P3+Plan, `visualization` P4+P7) do exactly the work specified by the caller's invocation for that phase — no extension to other phases in the same call.
 
-The remaining academic-paper support agents are meta/cross-phase in nature and are classified as Bucket D:
-- `intake_agent` — Phase 0 configuration interview and handoff detection
-- `socratic_mentor_agent` — Plan mode Socratic guidance support
-- `revision_coach_agent` — revision comment parsing and roadmap generation
+The remaining academic-paper support agents are meta/cross-phase in nature and are classified as Bucket C/D:
+- `intake_agent` (Bucket D) — Phase 0 configuration interview and handoff detection
+- `socratic_mentor_agent` (Bucket D) — Plan mode Socratic guidance support
+- `revision_coach_agent` (Bucket C) — revision comment parsing and roadmap generation
 
 The v3.6.6 generator-evaluator contract below additionally constrains `draft_writer` and `peer_reviewer` sub-phase behavior (Phase 4a/4b, Phase 6a/6b).
 
