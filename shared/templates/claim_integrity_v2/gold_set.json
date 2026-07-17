@@ -1,0 +1,27 @@
+{
+  "schema": "sart-claim-integrity-gold-set-v1",
+  "version": "1.0.0",
+  "scope": "Synthetic calibration cases for result-shape and threshold testing; replace or extend with domain-representative adjudicated cases before operational acceptance.",
+  "cases": [
+    {"case_id": "CI-001", "claim": "The intervention reduced the mean concentration by 10 percent.", "excerpt": "Mean concentration was 10% lower in the intervention group.", "gold_verdict": "supported"},
+    {"case_id": "CI-002", "claim": "Method A had lower uncertainty than Method B.", "excerpt": "Expanded uncertainties were 2.1 and 3.4 for Methods A and B, respectively.", "gold_verdict": "supported"},
+    {"case_id": "CI-003", "claim": "The study included 120 samples.", "excerpt": "A total of 120 samples were analyzed.", "gold_verdict": "supported"},
+    {"case_id": "CI-004", "claim": "No significant difference was observed.", "excerpt": "The groups did not differ significantly (p = 0.42).", "gold_verdict": "supported"},
+    {"case_id": "CI-005", "claim": "The intervention reduced concentration and improved precision.", "excerpt": "Concentration was lower after intervention; precision was not assessed.", "gold_verdict": "partially_supported"},
+    {"case_id": "CI-006", "claim": "The method was validated across all food matrices.", "excerpt": "Validation covered milk and cheese matrices.", "gold_verdict": "partially_supported"},
+    {"case_id": "CI-007", "claim": "Recovery was between 80 and 110 percent at every level.", "excerpt": "Recovery ranged from 80 to 110%, except at the lowest level.", "gold_verdict": "partially_supported"},
+    {"case_id": "CI-008", "claim": "The model predicted both origin and production year.", "excerpt": "The model predicted geographic origin. Production year was exploratory.", "gold_verdict": "partially_supported"},
+    {"case_id": "CI-009", "claim": "The treatment caused the observed reduction.", "excerpt": "A reduction was observed, but causal inference was not possible.", "gold_verdict": "not_supported"},
+    {"case_id": "CI-010", "claim": "The assay met ISO 17025 requirements.", "excerpt": "The assay performance was evaluated; ISO 17025 conformity was not assessed.", "gold_verdict": "not_supported"},
+    {"case_id": "CI-011", "claim": "All participating laboratories used ICP-MS.", "excerpt": "Instrument type was not collected.", "gold_verdict": "not_supported"},
+    {"case_id": "CI-012", "claim": "The method is safe for routine use.", "excerpt": "Analytical performance was studied; safety was outside scope.", "gold_verdict": "not_supported"},
+    {"case_id": "CI-013", "claim": "Concentration increased after treatment.", "excerpt": "Concentration decreased after treatment.", "gold_verdict": "contradicted"},
+    {"case_id": "CI-014", "claim": "No samples exceeded the limit.", "excerpt": "Three samples exceeded the regulatory limit.", "gold_verdict": "contradicted"},
+    {"case_id": "CI-015", "claim": "Method A was more precise than Method B.", "excerpt": "Method B showed a lower relative standard deviation than Method A.", "gold_verdict": "contradicted"},
+    {"case_id": "CI-016", "claim": "The association was statistically significant.", "excerpt": "The association was not statistically significant (p = 0.31).", "gold_verdict": "contradicted"},
+    {"case_id": "CI-017", "claim": "The mechanism involves oxidative stress.", "excerpt": "Mechanistic pathways were not investigated.", "gold_verdict": "insufficient_evidence"},
+    {"case_id": "CI-018", "claim": "The effect applies to low-income settings.", "excerpt": "Study setting and income classification were not reported.", "gold_verdict": "insufficient_evidence"},
+    {"case_id": "CI-019", "claim": "The result persisted for five years.", "excerpt": "Follow-up duration was not available.", "gold_verdict": "insufficient_evidence"},
+    {"case_id": "CI-020", "claim": "The observed difference is clinically important.", "excerpt": "Clinical importance thresholds were not defined.", "gold_verdict": "insufficient_evidence"}
+  ]
+}

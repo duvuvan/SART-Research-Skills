@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Subclaim Manifest v2",
+  "type": "object",
+  "required": ["schema", "method", "claims"],
+  "properties": {
+    "schema": {"const": "sart-subclaim-manifest-v2"},
+    "method": {"type": "string"},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "subclaims"],
+        "properties": {
+          "claim_id": {"type": "string"},
+          "subclaims": {"type": "array", "items": {"type": "object", "required": ["subclaim_id", "text", "requires_human_review"]}}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Risk of Bias v2",
+  "type": "object",
+  "required": ["schema", "studies", "findings", "valid", "method"],
+  "properties": {
+    "schema": {"const": "sart-risk-of-bias-v2"},
+    "studies": {"type": "array", "items": {"type": "object", "required": ["study_id", "tool", "domains", "overall", "valid"]}},
+    "findings": {"type": "array"},
+    "valid": {"type": "boolean"},
+    "method": {"type": "string"}
+  }
+}

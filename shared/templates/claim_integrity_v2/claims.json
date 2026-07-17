@@ -1,0 +1,15 @@
+{
+  "schema": "sart-claim-set-v2",
+  "claims": [
+    {
+      "claim_id": "C-001",
+      "text": "",
+      "importance": "major",
+      "source_id": "",
+      "source_file": "",
+      "locator": "",
+      "evidence": "",
+      "negative_constraints": []
+    }
+  ]
+}

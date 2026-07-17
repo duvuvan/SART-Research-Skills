@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Dynamic Review Panel v2",
+  "type": "object",
+  "required": ["schema", "roles", "panel_size", "independence_required", "read_only_reviewers", "valid"],
+  "properties": {
+    "schema": {"const": "sart-dynamic-review-panel-v2"},
+    "roles": {"type": "array", "minItems": 5, "items": {"type": "object", "required": ["id", "mandate", "selection_reason", "read_only"]}},
+    "panel_size": {"type": "integer", "minimum": 5, "maximum": 7},
+    "deferred_requested_roles": {"type": "array", "items": {"type": "string"}},
+    "independence_required": {"const": true},
+    "read_only_reviewers": {"const": true},
+    "valid": {"type": "boolean"}
+  }
+}

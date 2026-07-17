@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Claim Provenance Bundle v3",
+  "type": "object",
+  "required": ["schema", "method", "manuscript", "ledger", "metrics", "findings", "graph", "passed", "gate_ready"],
+  "properties": {
+    "schema": {"const": "sart-claim-provenance-bundle-v3"},
+    "method": {"type": "string"},
+    "manuscript": {
+      "type": "object",
+      "required": ["document_id", "source", "source_sha256"]
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id", "subclaim_id", "evidence_link_id", "claim_text",
+          "manuscript_statement_id", "manuscript_match", "source_id", "locator_status",
+          "evidence_spans", "semantic_valid", "intended_relation", "relation_passes",
+          "source_identity_ok", "dimension_checks", "dimension_checks_complete",
+          "partial_support_applied_to_manuscript", "traceability_complete"
+        ]
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "claim_units", "evidence_links", "semantic_adjudication_coverage",
+        "claim_source_relation_pass_rate", "citation_statement_alignment",
+        "source_identity_coverage", "semantic_dimension_coverage",
+        "end_to_end_traceability", "unresolved_findings"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "code"],
+        "properties": {"severity": {"enum": ["P0", "P1", "P2", "P3"]}}
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": ["schema", "nodes", "edges", "metrics"],
+      "properties": {"schema": {"const": "sart-claim-provenance-graph-v3"}}
+    },
+    "passed": {"type": "boolean"},
+    "gate_ready": {"type": "boolean"}
+  }
+}

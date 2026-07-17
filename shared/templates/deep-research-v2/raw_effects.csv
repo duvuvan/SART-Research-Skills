@@ -1,0 +1,1 @@
+study_id,analysis_id,outcome_id,design,measure,n_treat,mean_treat,sd_treat,n_control,mean_control,sd_control,events_treat,events_control,subgroup,rob_overall,notes

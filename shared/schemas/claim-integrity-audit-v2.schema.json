@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Claim Integrity Audit v2",
+  "type": "object",
+  "required": ["schema", "records", "uncited_assertions", "terminal_findings", "summary", "passed", "gate_ready"],
+  "properties": {
+    "schema": {"const": "sart-claim-integrity-audit-v2"},
+    "require_semantic": {"type": "boolean"},
+    "manuscript_scanned": {"type": "boolean"},
+    "records": {"type": "array", "items": {"type": "object", "required": ["claim_id", "subclaim_id", "locator_status", "semantic", "terminal_findings"]}},
+    "uncited_assertions": {"type": "array"},
+    "terminal_findings": {"type": "array"},
+    "summary": {"type": "object", "required": ["atomic_units", "semantic_coverage", "terminal_findings"]},
+    "passed": {"type": "boolean"},
+    "gate_ready": {"type": "boolean"}
+  }
+}

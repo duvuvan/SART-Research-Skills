@@ -1,0 +1,2 @@
+record_id,title,doi,database,query,screening_stage,duplicate,included,exclusion_reason,reviewer_note
+R1,Synthetic traceable workflow,,SyntheticIndex,traceable research workflow,identified,no,yes,,Smoke test

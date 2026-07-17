@@ -1,0 +1,45 @@
+# Python/cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Local Codex/project outputs
+graph/
+normalized/
+exports/
+crosswalks/
+manuscript/
+sources/
+intake/
+
+# Generated research artifacts
+research_graph.json
+bibliography_graph.json
+bibliography_manifest.json
+enrichment_report.json
+cytoscape.json
+argument_graph.mmd
+manifest.json
+
+# Documents and private source libraries
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

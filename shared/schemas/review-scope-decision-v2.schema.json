@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Review Scope Decision v2",
+  "type": "object",
+  "required": ["schema", "project", "target", "operation", "allowed_roots", "findings", "allowed", "boundary"],
+  "properties": {
+    "schema": {"const": "sart-review-scope-decision-v2"},
+    "allowed": {"type": "boolean"},
+    "findings": {"type": "array", "items": {"type": "string"}},
+    "allowed_roots": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,3 @@
+display_name: SART Research Graph Workflow
+short_description: Trace manuscript claims to exact source evidence.
+default_prompt: Use $sart-research-graph-workflow to route this study through the appropriate SART stage, preserve evidence provenance, and trace manuscript statements through claims, citation acts, exact evidence spans, and sources before applying the required research, review, and integrity gates.

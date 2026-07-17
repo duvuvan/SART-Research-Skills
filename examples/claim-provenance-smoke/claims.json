@@ -1,0 +1,27 @@
+{
+  "schema": "sart-claim-set-v2",
+  "claims": [
+    {
+      "claim_id": "C-001",
+      "text": "Method A improved recovery in matrix X.",
+      "importance": "major",
+      "claim_type": "result",
+      "evidence_links": [
+        {
+          "evidence_link_id": "EL-001",
+          "source_id": "P-Smith2024",
+          "source_title": "Synthetic recovery study",
+          "source_type": "primary article",
+          "source_file": "source.md",
+          "source_identity_review": "manually_verified",
+          "source_identity_reviewer": "synthetic-gold-record",
+          "source_identity_rationale": "The local synthetic source identity is fixed by this versioned fixture.",
+          "locator": "line 1",
+          "citation_keys": ["Smith2024"],
+          "citation_role": "supports_result",
+          "intended_relation": "supports"
+        }
+      ]
+    }
+  ]
+}

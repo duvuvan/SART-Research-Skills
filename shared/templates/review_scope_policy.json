@@ -1,0 +1,11 @@
+{
+  "schema": "sart-review-scope-policy-v2",
+  "allowed_write_roots": [
+    "06_Review",
+    "08_ProcessRecord/handoffs",
+    "09_Analysis_Memo"
+  ],
+  "destructive_operations_allowed": false,
+  "manuscript_and_evidence_are_read_only": true,
+  "boundary": "Enforced by SART reviewer scripts when strict scope is enabled; not a global Codex filesystem hook."
+}

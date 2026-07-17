@@ -1,0 +1,11 @@
+{
+  "schema": "sart-uncited-assertion-dispositions-v2",
+  "judgments": [
+    {
+      "assertion_id": "UA-0001",
+      "disposition": "citation_added",
+      "reviewer": "accountable_reviewer",
+      "rationale": "State where the citation was added or why the sentence is not citation-bearing."
+    }
+  ]
+}

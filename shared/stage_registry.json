@@ -1,0 +1,38 @@
+{
+  "schema": "sart-stage-registry-v1",
+  "terminology": {
+    "pipeline_stage": "Machine state identified as S0-S10 and a stable name.",
+    "quality_gate": "Decision checkpoint identified as G0-G7.",
+    "workflow_step": "Instruction sequence W0-W10 in SKILL.md; not a machine state.",
+    "directory_index": "Display-order prefix D00-D13; never interpret 13_Project_References as Stage 13."
+  },
+  "pipeline_stages": [
+    {"id": "S0", "name": "intake", "primary_directory": "03_Stage1_Research", "gate": "G0"},
+    {"id": "S1", "name": "research", "primary_directory": "03_Stage1_Research", "gate": "G1"},
+    {"id": "S2", "name": "claim_audit", "primary_directory": "05_Integrity/claim_integrity_v2", "gate": "G2", "contract": "claim inventory and atomicity readiness"},
+    {"id": "S3", "name": "crosswalk", "primary_directory": "05_Integrity/crosswalks", "gate": "G3", "contract": "source mapping and locator-bound semantic claim integrity"},
+    {"id": "S4", "name": "graph", "primary_directory": "05_Integrity/graph", "gate": "G4"},
+    {"id": "S5", "name": "writing", "primary_directory": "04_Draft", "gate": "G5"},
+    {"id": "S6", "name": "review", "primary_directory": "06_Review", "gate": "G6"},
+    {"id": "S7", "name": "revision", "primary_directory": "04_Draft/revisions", "gate": "G6"},
+    {"id": "S8", "name": "final_integrity", "primary_directory": "05_Integrity/reports", "gate": "G7"},
+    {"id": "S9", "name": "visual_communication", "primary_directory": "11_Abstract_GraphicalAbstract", "gate": "G7"},
+    {"id": "S10", "name": "complete", "primary_directory": "00_Submission_Package_[version]", "gate": "G7"}
+  ],
+  "directory_indexes": [
+    {"id": "D00", "path": "00_Submission_Package_[version]"},
+    {"id": "D01", "path": "01_Data"},
+    {"id": "D02", "path": "02_Figures"},
+    {"id": "D03", "path": "03_Stage1_Research", "legacy_name_note": "Stage1 is retained for backward compatibility; D03 is a directory index."},
+    {"id": "D04", "path": "04_Draft"},
+    {"id": "D05", "path": "05_Integrity"},
+    {"id": "D06", "path": "06_Review"},
+    {"id": "D07", "path": "07_Final"},
+    {"id": "D08", "path": "08_ProcessRecord"},
+    {"id": "D09", "path": "09_Analysis_Memo"},
+    {"id": "D10", "path": "10_Supplementary"},
+    {"id": "D11", "path": "11_Abstract_GraphicalAbstract"},
+    {"id": "D12", "path": "12_Templates"},
+    {"id": "D13", "path": "13_Project_References"}
+  ]
+}

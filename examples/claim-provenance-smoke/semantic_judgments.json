@@ -1,0 +1,30 @@
+{
+  "schema": "sart-semantic-judgments-v2",
+  "judgments": [
+    {
+      "evidence_link_id": "EL-001",
+      "subclaim_id": "C-001",
+      "verdict": "supported",
+      "rationale": "The exact synthetic result is present at the declared locator.",
+      "evidence_spans": ["Method A improved recovery in matrix X"],
+      "dimension_checks": {
+        "population": "not_applicable",
+        "intervention_or_exposure": "not_applicable",
+        "comparator": "not_applicable",
+        "outcome": "supported",
+        "magnitude": "not_applicable",
+        "direction": "supported",
+        "time": "not_applicable",
+        "conditions": "supported",
+        "modality": "supported",
+        "negation": "supported"
+      },
+      "violated_constraints": [],
+      "caveat": "Synthetic plumbing example only.",
+      "qualified_claim": "",
+      "confidence": 1.0,
+      "judge": "synthetic-gold-record",
+      "locator_excerpt_sha256": "3bf82eabc6b68c9b5d80a4cac04514784c24401fec1c6b61e919dc1fd70b801d"
+    }
+  ]
+}

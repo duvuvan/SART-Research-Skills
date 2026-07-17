@@ -1,0 +1,47 @@
+{
+  "schema": "sart-claim-set-v2",
+  "claims": [
+    {
+      "claim_id": "C-001",
+      "text": "Replace with one auditable manuscript claim.",
+      "importance": "major",
+      "claim_type": "result",
+      "manuscript_statement_id": "copy_from_manuscript_map_v3",
+      "negative_constraints": [],
+      "evidence_links": [
+        {
+          "evidence_link_id": "EL-001-A",
+          "source_id": "P-CiteKey",
+          "source_title": "Source title",
+          "source_type": "primary article",
+          "source_file": "normalized/source.md",
+          "doi": "",
+          "source_identity_review": "pending",
+          "source_identity_reviewer": "",
+          "source_identity_rationale": "",
+          "locator": "page 1",
+          "evidence": "Exact or closely bounded source evidence",
+          "citation_keys": ["CiteKey"],
+          "citation_role": "supports_result",
+          "intended_relation": "supports"
+        },
+        {
+          "evidence_link_id": "EL-001-B",
+          "source_id": "P-CounterSource",
+          "source_title": "Counter-evidence title",
+          "source_type": "primary article",
+          "source_file": "normalized/counter_source.md",
+          "doi": "",
+          "source_identity_review": "pending",
+          "source_identity_reviewer": "",
+          "source_identity_rationale": "",
+          "locator": "page 2",
+          "evidence": "Exact counter-evidence",
+          "citation_keys": ["CounterSource"],
+          "citation_role": "disputes_result",
+          "intended_relation": "contradicts"
+        }
+      ]
+    }
+  ]
+}

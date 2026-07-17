@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this workflow or its software artifacts, please cite this release using these metadata."
+title: "SART Research Graph Workflow"
+type: software
+version: "2.9.0"
+date-released: "2026-07-17"
+authors:
+  - name: "SART Research Graph Workflow contributors"
+abstract: "A Codex-native, evidence-governed research workflow for claim-source traceability, research synthesis, argument graphs, manuscript development, reviewer workflows, and integrity checks."
+keywords:
+  - research software
+  - evidence graph
+  - claim integrity
+  - systematic review
+  - scientific writing
+  - peer review
+  - Codex skill
+license: MIT

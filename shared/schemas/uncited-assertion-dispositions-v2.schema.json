@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Uncited Assertion Dispositions v2",
+  "type": "object",
+  "required": ["schema", "judgments"],
+  "properties": {
+    "schema": {"const": "sart-uncited-assertion-dispositions-v2"},
+    "judgments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assertion_id", "disposition", "reviewer", "rationale"],
+        "properties": {
+          "assertion_id": {"type": "string"},
+          "disposition": {"enum": ["citation_added", "non_assertion", "supported_internal_result", "allowed_uncited", "needs_citation"]},
+          "reviewer": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

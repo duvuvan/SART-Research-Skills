@@ -1,0 +1,10 @@
+{
+  "schema": "sart-router-registry-v2",
+  "components": {
+    "sart-deep-research": {"keywords": ["research question", "literature review", "systematic review", "PRISMA", "meta-analysis", "effect size", "RoB 2", "ROBINS-I", "GRADE", "publication bias", "fact-check"], "default_mode": "full", "stage": "research", "stage_id": "S1"},
+    "sart-research-graph": {"keywords": ["claim", "crosswalk", "evidence graph", "citation graph", "Cytoscape", "Obsidian", "graphical abstract"], "default_mode": "graph-build", "stage": "graph", "stage_id": "S4"},
+    "sart-paper-writing": {"keywords": ["draft", "manuscript", "abstract", "revise", "format", "disclosure", "rebuttal"], "default_mode": "full", "stage": "writing", "stage_id": "S5"},
+    "sart-paper-reviewer": {"keywords": ["peer review", "reviewer", "dynamic panel", "re-review", "calibration", "concession", "editorial decision"], "default_mode": "full", "stage": "review", "stage_id": "S6"},
+    "sart-integrity": {"keywords": ["integrity", "verify citation", "semantic locator", "subclaim", "negative constraint", "uncited assertion", "faithfulness", "reproducibility", "data audit", "figure fidelity"], "default_mode": "full", "stage": "final_integrity", "stage_id": "S8"}
+  }
+}

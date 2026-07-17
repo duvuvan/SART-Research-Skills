@@ -1,0 +1,30 @@
+{
+  "schema": "sart-semantic-judgments-v2",
+  "judgments": [
+    {
+      "evidence_link_id": "EL-001-A",
+      "subclaim_id": "C-001.1",
+      "verdict": "insufficient_evidence",
+      "rationale": "",
+      "evidence_spans": [],
+      "dimension_checks": {
+        "population": "unclear",
+        "intervention_or_exposure": "unclear",
+        "comparator": "unclear",
+        "outcome": "unclear",
+        "magnitude": "unclear",
+        "direction": "unclear",
+        "time": "unclear",
+        "conditions": "unclear",
+        "modality": "unclear",
+        "negation": "unclear"
+      },
+      "violated_constraints": [],
+      "caveat": "",
+      "qualified_claim": "",
+      "confidence": 0,
+      "judge": "human_or_named_model",
+      "locator_excerpt_sha256": "copy_from_locator_only_audit"
+    }
+  ]
+}

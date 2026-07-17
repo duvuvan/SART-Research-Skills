@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART GRADE Assessment v2",
+  "type": "object",
+  "required": ["schema", "outcomes", "findings", "valid", "method"],
+  "properties": {
+    "schema": {"const": "sart-grade-assessment-v2"},
+    "outcomes": {"type": "array", "items": {"type": "object", "required": ["outcome_id", "certainty", "rationale", "source_ids", "valid"]}},
+    "findings": {"type": "array"},
+    "valid": {"type": "boolean"},
+    "method": {"type": "string"}
+  }
+}

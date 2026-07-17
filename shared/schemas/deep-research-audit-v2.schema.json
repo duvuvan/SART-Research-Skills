@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Deep Research Audit v2",
+  "type": "object",
+  "required": ["schema", "reports", "valid", "passed", "limitations"],
+  "properties": {
+    "schema": {"const": "sart-deep-research-audit-v2"},
+    "reports": {
+      "type": "object",
+      "required": ["effect_size", "meta_analysis", "risk_of_bias", "grade"]
+    },
+    "valid": {"type": "boolean"},
+    "passed": {"type": "boolean"},
+    "limitations": {"type": "string"}
+  }
+}

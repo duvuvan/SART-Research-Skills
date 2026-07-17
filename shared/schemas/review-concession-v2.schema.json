@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SART Review Concession v2",
+  "type": "object",
+  "required": ["schema", "records", "passed", "rule"],
+  "properties": {
+    "schema": {"const": "sart-review-concession-v2"},
+    "records": {"type": "array", "items": {"type": "object", "required": ["issue_id", "disposition", "intensity_preserved"]}},
+    "passed": {"type": "boolean"},
+    "rule": {"type": "string"}
+  }
+}
