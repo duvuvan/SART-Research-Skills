@@ -1,0 +1,3 @@
+display_name: SART Research Graph Workflow
+short_description: Build evidence-grounded research graphs.
+default_prompt: Use $sart-research-graph-workflow to turn my research sources, claims, and citation crosswalks into a defensible argument graph and writing-ready evidence map.

@@ -1,0 +1,10 @@
+{
+  "schema": "sart-router-registry-v1",
+  "components": {
+    "sart-deep-research": {"keywords": ["research question", "literature review", "systematic review", "PRISMA", "meta-analysis", "risk of bias", "fact-check"], "default_mode": "full", "stage": "research"},
+    "sart-research-graph": {"keywords": ["claim", "crosswalk", "evidence graph", "citation graph", "Cytoscape", "Obsidian", "graphical abstract"], "default_mode": "graph-build", "stage": "graph"},
+    "sart-paper-writing": {"keywords": ["draft", "manuscript", "abstract", "revise", "format", "disclosure", "rebuttal"], "default_mode": "full", "stage": "writing"},
+    "sart-paper-reviewer": {"keywords": ["peer review", "reviewer", "re-review", "calibration", "editorial decision"], "default_mode": "full", "stage": "review"},
+    "sart-integrity": {"keywords": ["integrity", "verify citation", "faithfulness", "reproducibility", "data audit", "figure fidelity"], "default_mode": "full", "stage": "final_integrity"}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sart.local/schemas/handoff.schema.json",
+  "title": "SART Module Handoff",
+  "type": "object",
+  "required": ["schema", "handoff_id", "project", "source_component", "target_component", "mode", "required_inputs", "expected_outputs", "blocking_gates", "created_at", "skill_version"],
+  "properties": {
+    "schema": {"const": "sart-handoff-v1"},
+    "handoff_id": {"type": "string", "minLength": 1},
+    "project": {"type": "string", "minLength": 1},
+    "source_component": {"type": "string"},
+    "target_component": {"enum": ["sart-deep-research", "sart-research-graph", "sart-paper-writing", "sart-paper-reviewer", "sart-integrity"]},
+    "mode": {"type": "string", "minLength": 1},
+    "required_inputs": {"type": "array", "items": {"type": "string"}},
+    "expected_outputs": {"type": "array", "items": {"type": "string"}},
+    "blocking_gates": {"type": "array", "items": {"type": "string"}},
+    "decision_style": {"enum": ["guided", "delegated", "hybrid", "audit-only"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "skill_version": {"type": "string"}
+  },
+  "additionalProperties": true
+}

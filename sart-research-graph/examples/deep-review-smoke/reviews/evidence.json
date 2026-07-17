@@ -1,0 +1,5 @@
+{
+  "reviewer": "evidence",
+  "scores": {"evidence_integrity": 82, "methodological_rigor": 70},
+  "issues": [{"issue_id": "I1", "severity": "P1", "section": "Discussion", "finding": "The contradiction needs explicit treatment", "evidence": "Graph contains R2", "recommended_action": "Add caveat", "confidence": 0.9}]
+}
