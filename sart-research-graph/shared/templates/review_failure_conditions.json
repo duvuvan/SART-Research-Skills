@@ -1,4 +1,0 @@
-[
-  {"id": "FC-P0", "severity": "P0", "minimum_count": 1, "reviewer_count": 1, "description": "Any submission-blocking integrity or validity finding"},
-  {"id": "FC-P1-CONSENSUS", "severity": "P1", "minimum_count": 2, "reviewer_count": 2, "description": "At least two major findings raised by at least two reviewers"}
-]

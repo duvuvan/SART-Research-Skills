@@ -1,8 +1,0 @@
-# Optional runtime dependencies for extended SART workflow features.
-# Core graph scripts use the Python standard library.
-
-# PDF/DOCX/XLSX/PPTX/HTML/Markdown/LaTeX/image normalization.
-docling
-
-# YAML parsing for projects that choose YAML-based local manifests.
-pyyaml
